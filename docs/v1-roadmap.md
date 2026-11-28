@@ -1,6 +1,6 @@
 # autofill.sh V1 roadmap
 
-V1 gives users an editable profile they can build through chat and document uploads, then reuse on everyday web forms.
+V1 gives users an editable profile they can build through chat and document uploads, then reuse on everyday web forms. See the [V1 design](v1-design.md) for the service and data flows.
 
 ```mermaid
 flowchart TD
