@@ -1,26 +1,134 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
-Description: autofill.sh V1 scaffold
+Description: autofill.sh milestone 1
+
+Parameters:
+  SupabaseUrl:
+    Type: String
+  ApiDatabaseUrl:
+    Type: String
+    NoEcho: true
+  WorkerDatabaseUrl:
+    Type: String
+    NoEcho: true
+  R2Endpoint:
+    Type: String
+  R2Bucket:
+    Type: String
+  R2AccessKeyId:
+    Type: String
+    NoEcho: true
+  R2SecretAccessKey:
+    Type: String
+    NoEcho: true
 
 Globals:
   Function:
     Runtime: nodejs24.x
+    MemorySize: 256
 
 Resources:
+  UploadApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: $default
+
   ApiFunction:
     Type: AWS::Serverless::Function
     Properties:
       CodeUri: ../apps/backend/dist/lambda/api/
       Handler: index.handler
+      Timeout: 20
+      Environment:
+        Variables:
+          SUPABASE_URL: !Ref SupabaseUrl
+          DATABASE_URL: !Ref ApiDatabaseUrl
+          R2_ENDPOINT: !Ref R2Endpoint
+          R2_BUCKET: !Ref R2Bucket
+          R2_ACCESS_KEY_ID: !Ref R2AccessKeyId
+          R2_SECRET_ACCESS_KEY: !Ref R2SecretAccessKey
+          INGESTION_QUEUE_URL: !Ref IngestionQueue
+      Policies:
+        - SQSSendMessagePolicy:
+            QueueName: !GetAtt IngestionQueue.QueueName
       Events:
         Health:
           Type: HttpApi
           Properties:
+            ApiId: !Ref UploadApi
             Path: /health
             Method: GET
+        Workspace:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref UploadApi
+            Path: /workspace
+            Method: GET
+        SaveProfile:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref UploadApi
+            Path: /profile
+            Method: PUT
+        OpenUpload:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref UploadApi
+            Path: /uploads
+            Method: POST
+        CompleteUpload:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref UploadApi
+            Path: /uploads/{id}/complete
+            Method: POST
+        CreateJob:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref UploadApi
+            Path: /ingestion-jobs
+            Method: POST
+        JobStatus:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref UploadApi
+            Path: /ingestion-jobs/{id}
+            Method: GET
+
+  IngestionDeadLetterQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      SqsManagedSseEnabled: true
+      MessageRetentionPeriod: 604800
+
+  IngestionQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      SqsManagedSseEnabled: true
+      VisibilityTimeout: 90
+      MessageRetentionPeriod: 86400
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt IngestionDeadLetterQueue.Arn
+        maxReceiveCount: 3
 
   IngestionFunction:
     Type: AWS::Serverless::Function
     Properties:
       CodeUri: ../apps/backend/dist/lambda/ingestion/
       Handler: index.handler
+      Timeout: 15
+      Environment:
+        Variables:
+          DATABASE_URL: !Ref WorkerDatabaseUrl
+      Events:
+        Queue:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt IngestionQueue.Arn
+            BatchSize: 1
+            FunctionResponseTypes:
+              - ReportBatchItemFailures
+
+Outputs:
+  UploadApiUrl:
+    Value: !Sub "https://${UploadApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}"
