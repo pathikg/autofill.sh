@@ -1,0 +1,16 @@
+{
+  "name": "@autofill-sh/backend",
+  "private": true,
+  "type": "module",
+  "exports": {},
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "esbuild src/entrypoints/api.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist/lambda/api/index.mjs && esbuild src/entrypoints/ingestion.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist/lambda/ingestion/index.mjs"
+  },
+  "dependencies": {
+    "@autofill-sh/contracts": "0.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0"
+  }
+}

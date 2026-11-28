@@ -1,0 +1,13 @@
+{
+  "name": "@autofill-sh/extension",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "wxt prepare && tsc -p tsconfig.json",
+    "build": "wxt build -b chrome --mv3"
+  },
+  "devDependencies": {
+    "wxt": "^0.21.5"
+  }
+}
