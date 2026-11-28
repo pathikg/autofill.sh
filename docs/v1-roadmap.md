@@ -25,9 +25,10 @@ flowchart TD
 
 ## 2. Create and update profile notes
 
-See the [Milestone 2 draft](milestone-2-spec.md) for the Pi ingestion, update, and Fill Service contracts. Table design follows review of those contracts.
+See the [Milestone 2 draft](milestone-2-spec.md) for the Pi ingestion, update, and Fill Service contracts and the [schema proposal](profile-revision-schema.md) for review before the migration.
 
 - Use a Pi skill to turn source material into a readable `user.md` with source references. Give each run only its own inputs and approved document-reading tools. Keep source files and notes in private R2.
+- Publish the first `user.md` when the user saves onboarding, including when they skip uploads.
 - Use a separate Pi skill to revise the current Markdown from one new source or user correction. Show the notes in **Saved info** for review.
 - Start with useful details from synthetic PDFs and pasted notes, including names, labeled emails, phones, and addresses.
 

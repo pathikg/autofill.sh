@@ -1,6 +1,6 @@
 # Milestone 2 · Profile notes and fill contracts
 
-Pi creates and updates a readable `user.md` from the user's documents and notes. When the user clicks **Quick Fill**, a separate model call matches the user's notes against the selected form fields. This draft defines those inputs and outputs for review before we decide what to add to Postgres.
+Onboarding publishes the first readable `user.md`, even when the user skips uploads. Pi can create notes from sources or update published notes. When the user clicks **Quick Fill**, a separate model call matches the user's notes against the selected form fields. See the [proposed schema and retry rules](profile-revision-schema.md) for how the backend publishes the Markdown.
 
 ## Pi ingestion skill
 
@@ -73,7 +73,7 @@ For an upload, use `change.kind: "add_source"` and give Pi the new document in `
 - Preferred contact email: maya@personal.example. [note-1]
 ```
 
-Pi proposes the revision. The backend publishes it only if the revision Pi read is still current. A stale attempt must leave the newer revision intact. How to store and compare revisions is open for review.
+Pi proposes the revision. The backend publishes it only if the revision Pi read is still current. A stale attempt must leave the newer revision intact.
 
 ## Fill Service
 
@@ -147,4 +147,4 @@ Each requested ID gets exactly one outcome. The service checks IDs and output sh
 - Run the fill example. Check the work email, select option ID, blank billing address, and missing postcode. Exercise an unknown or duplicate field ID and an invalid select option.
 - Compare whole-form and section-based calls against the same expected answers before changing the batching strategy.
 
-The database tables, revision storage, job result shape for Markdown runs, and public Fill route are open for review. The deployed upload and sample job contracts remain available during this design pass.
+The proposed schema and the public Fill route are open for review. The deployed upload and sample job contracts remain available during this design pass.
