@@ -25,6 +25,8 @@ flowchart TD
 
 ## 2. Extract and review
 
+See the [Milestone 2 specification](milestone-2-spec.md) for the Postgres schema, API contract, and acceptance tests.
+
 - Replace the sample result with Pi extraction. Give each run only its own input files and approved document-reading tools. Keep the extraction instructions in a trusted `AGENTS.md`. Validate the structured candidates and keep the source with each one.
 - Show extracted details in **Saved info** for review. Store confirmed facts in Postgres and generate `user.md` from them. Keep source files in private R2.
 - Start with names, labeled emails, phones, and addresses. Add organization, job title, and links when present. Work history, education, and certifications can follow as real forms call for them. Father’s name and gender are optional details users can provide when relevant.
