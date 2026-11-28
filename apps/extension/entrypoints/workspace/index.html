@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Your workspace · autofill.sh</title>
+  </head>
+  <body>
+    <main class="workspace">
+      <header class="brand"><span aria-hidden="true">✓</span> autofill.sh</header>
+      <h1>Your workspace</h1>
+      <p id="feedback" role="status" aria-live="polite">Loading your workspace…</p>
+      <section id="onboarding" class="panel" hidden>
+        <h2>Start with the basics</h2>
+        <p>Add details you’d like autofill.sh to remember. Every field is optional.</p>
+        <form id="profile-form">
+          <label>Full name<input name="fullName" autocomplete="name" maxlength="180"></label>
+          <label>Preferred email<input name="email" type="email" autocomplete="email"></label>
+          <label>Phone<input name="phone" type="tel" autocomplete="tel" maxlength="48"></label>
+          <label>Home address<textarea name="home" autocomplete="section-home street-address" rows="2" maxlength="512"></textarea></label>
+          <label>Work address<textarea name="work" autocomplete="section-work street-address" rows="2" maxlength="512"></textarea></label>
+          <div class="actions">
+            <button type="submit">Save and continue</button>
+            <button id="skip" type="button" class="secondary">Skip for now</button>
+          </div>
+        </form>
+      </section>
+      <div id="workspace-content" hidden>
+        <nav class="sections" aria-label="Workspace sections">
+          <button type="button" data-panel="uploads" aria-pressed="true">Uploads</button>
+          <button type="button" data-panel="saved-info" aria-pressed="false">Saved info</button>
+          <button type="button" data-panel="chat" aria-pressed="false">Chat preview</button>
+        </nav>
+        <section id="uploads" class="panel">
+          <h2>Add a document</h2>
+          <p>For this test, use synthetic PDFs, DOCX files, or text up to 10 MB.</p>
+          <form id="upload-form">
+            <label>Choose a file<input id="upload-file" type="file" accept=".pdf,.docx,.txt" required></label>
+            <button type="submit">Upload file</button>
+          </form>
+          <button id="sample-pdf" type="button" class="secondary">Upload sample PDF</button>
+          <details>
+            <summary>Paste text instead</summary>
+            <form id="paste-form">
+              <label>Sample text<textarea id="paste-text" rows="4" maxlength="100000" required></textarea></label>
+              <button type="submit">Upload text</button>
+            </form>
+          </details>
+          <h3>Recent uploads</h3>
+          <ul id="upload-list"></ul>
+        </section>
+        <section id="saved-info" class="panel" hidden>
+          <h2>Saved info</h2>
+          <dl id="profile-list"></dl>
+          <button id="edit-profile" type="button" class="secondary">Edit basics</button>
+          <h3>Sample results</h3>
+          <ul id="result-list"></ul>
+        </section>
+        <section id="chat" class="panel" hidden>
+          <h2>Chat preview</h2>
+          <p>Chat will let you add or update details in plain language.</p>
+          <p class="example">“Remember this as my new work address.”</p>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

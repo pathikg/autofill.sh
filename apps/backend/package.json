@@ -4,13 +4,21 @@
   "type": "module",
   "exports": {},
   "scripts": {
+    "test": "node --test src/features/**/*.test.mjs",
     "typecheck": "tsc -p tsconfig.json",
-    "build": "esbuild src/entrypoints/api.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist/lambda/api/index.mjs && esbuild src/entrypoints/ingestion.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist/lambda/ingestion/index.mjs"
+    "build": "esbuild api=src/entrypoints/api.ts ingestion=src/entrypoints/ingestion.ts --bundle --platform=node --target=node24 --format=esm '--banner:js=import { createRequire } from \"node:module\"; const require = createRequire(import.meta.url);' --outdir=dist/lambda --entry-names=[name]/index --out-extension:.js=.mjs && node --input-type=module -e 'await Promise.all([import(\"./dist/lambda/api/index.mjs\"), import(\"./dist/lambda/ingestion/index.mjs\")])'"
   },
   "dependencies": {
-    "@autofill-sh/contracts": "0.0.0"
+    "@autofill-sh/contracts": "0.0.0",
+    "@aws-sdk/client-s3": "^3.1179.0",
+    "@aws-sdk/client-sqs": "^3.1179.0",
+    "@aws-sdk/s3-request-presigner": "^3.1179.0",
+    "jose": "^6.2.18",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
+    "@types/aws-lambda": "^8.10.164",
+    "@types/pg": "^8.23.1",
     "esbuild": "^0.28.0"
   }
 }

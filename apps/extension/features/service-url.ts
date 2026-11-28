@@ -1,4 +1,4 @@
-export function parseSupabaseUrl(value: unknown): URL | null {
+export function parseServiceUrl(value: unknown): URL | null {
   if (typeof value !== "string") return null;
   let url: URL;
   try {

@@ -12,6 +12,7 @@
     "wxt": "^0.21.5"
   },
   "dependencies": {
+    "@autofill-sh/contracts": "^0.0.0",
     "@supabase/auth-js": "^2.119.2"
   }
 }

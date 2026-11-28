@@ -1,0 +1,169 @@
+:root {
+  color-scheme: light;
+  font:
+    15px / 1.5 "Avenir Next",
+    system-ui,
+    sans-serif;
+  color: #172e28;
+  background: #f6f8f2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.workspace {
+  max-width: 790px;
+  padding: 40px 24px 56px;
+  margin: auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 700;
+}
+
+.brand span {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 7px;
+  background: #215d53;
+  color: white;
+}
+
+h1 {
+  margin: 20px 0 4px;
+  font-size: clamp(30px, 6vw, 52px);
+  letter-spacing: -0.06em;
+  line-height: 1.1;
+}
+h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  letter-spacing: -0.04em;
+}
+h3 {
+  margin-top: 24px;
+}
+p {
+  color: #466058;
+}
+#feedback {
+  min-height: 24px;
+  margin: 4px 0 16px;
+}
+
+.panel {
+  padding: clamp(16px, 4vw, 30px);
+  border: 1px solid #d2ded4;
+  border-radius: 17px;
+  background: #fcfdf9;
+}
+
+form {
+  display: grid;
+  gap: 14px;
+  max-width: 540px;
+}
+label {
+  display: grid;
+  gap: 5px;
+  font-weight: 650;
+}
+
+input,
+textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #adbfaf;
+  border-radius: 8px;
+  background: white;
+  color: #172e28;
+  font: inherit;
+}
+
+button {
+  width: fit-content;
+  padding: 8px 14px;
+  border: 1px solid #215d53;
+  border-radius: 8px;
+  background: #215d53;
+  color: white;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+li button {
+  margin-left: 8px;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+:focus-visible {
+  outline: 2px solid #215d53;
+  outline-offset: 3px;
+}
+.secondary {
+  border-color: #bed0c3;
+  background: #edf4ed;
+  color: #215d53;
+}
+#sample-pdf {
+  margin-top: 12px;
+}
+.sections,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.sections button[aria-pressed="false"] {
+  border-color: #bed0c3;
+  background: transparent;
+  color: #215d53;
+}
+details {
+  margin-top: 18px;
+}
+details form {
+  margin-top: 12px;
+}
+summary {
+  width: fit-content;
+  cursor: pointer;
+  font-weight: 650;
+}
+ul {
+  padding-inline-start: 20px;
+}
+li {
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+dt {
+  margin-top: 8px;
+  font-weight: 650;
+}
+dd {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.example {
+  width: fit-content;
+  padding: 10px 14px;
+  border-radius: 9px;
+  background: #e4efe8;
+}

@@ -13,6 +13,7 @@ const description = requiredElement("description");
 const feedback = requiredElement("feedback");
 const signIn = requiredElement("sign-in");
 const signOut = requiredElement("sign-out");
+const openWorkspace = requiredElement("open-workspace");
 let statusTimer: number | undefined;
 
 function setBusy(button: HTMLElement, busy: boolean) {
@@ -36,6 +37,7 @@ function render(state: AuthState, request: AuthRequest) {
     : "Sign in to set up a profile you can reuse on web forms.";
   signIn.hidden = Boolean(account);
   signOut.hidden = !account;
+  openWorkspace.hidden = !account;
   setBusy(signIn, state.kind === "signing-in");
   signIn.toggleAttribute(
     "disabled",
@@ -84,3 +86,7 @@ signOut.addEventListener("click", () => {
   void send("auth:sign-out");
 });
 void send("auth:status");
+
+openWorkspace.addEventListener("click", () => {
+  void browser.tabs.create({ url: browser.runtime.getURL("/workspace.html") });
+});

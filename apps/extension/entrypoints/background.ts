@@ -10,10 +10,16 @@ import {
   type SignInResult,
   signInWithGoogle,
 } from "../features/auth/google-sign-in";
-import { parseSupabaseUrl } from "../features/auth/supabase-url";
+import { parseServiceUrl } from "../features/service-url";
+import {
+  getWorkspaceRoute,
+  requestWorkspaceApi,
+  type WorkspaceRoute,
+} from "../features/uploads/workspace-api";
 
 export default defineBackground(() => {
-  const projectUrl = parseSupabaseUrl(import.meta.env.WXT_SUPABASE_URL);
+  const projectUrl = parseServiceUrl(import.meta.env.WXT_SUPABASE_URL);
+  const uploadApiUrl = parseServiceUrl(import.meta.env.WXT_UPLOAD_API_URL);
   const key: unknown = import.meta.env.WXT_SUPABASE_PUBLISHABLE_KEY;
 
   let client: ReturnType<typeof createAuthClient> | undefined;
@@ -21,18 +27,24 @@ export default defineBackground(() => {
   let lastSignInIssue: Exclude<SignInResult, { kind: "signed-in" }> | undefined;
   const trustedOrigin = browser.runtime.getURL("/");
 
-  async function handle(request: AuthRequest): Promise<AuthState> {
+  function authClient() {
     if (
       !projectUrl ||
       typeof key !== "string" ||
       !key.startsWith("sb_publishable_")
     ) {
-      return { kind: "unconfigured" };
+      return undefined;
     }
+    client ??= createAuthClient(projectUrl, key);
+    return client;
+  }
+
+  async function handle(request: AuthRequest): Promise<AuthState> {
+    const ready = authClient();
+    if (!ready) return { kind: "unconfigured" };
     if (signIn) return { kind: "signing-in" };
 
-    client ??= createAuthClient(projectUrl, key);
-    const auth = await client;
+    const auth = await ready;
     if (signIn) return { kind: "signing-in" };
 
     switch (request) {
@@ -105,18 +117,40 @@ export default defineBackground(() => {
     }
   }
 
+  async function handleWorkspace(route: WorkspaceRoute) {
+    const ready = authClient();
+    if (!ready || !uploadApiUrl)
+      return { ok: false, message: "Uploads are unavailable in this build." };
+    const { data, error } = await (await ready).getSession();
+    if (error || !data.session)
+      return { ok: false, message: "Sign in from the extension to continue." };
+    return requestWorkspaceApi(uploadApiUrl, route, data.session.access_token);
+  }
+
   browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (
       sender.id !== browser.runtime.id ||
-      !sender.url?.startsWith(trustedOrigin) ||
-      !isAuthRequest(message)
+      !sender.url?.startsWith(trustedOrigin)
     ) {
       return false;
     }
-    void handle(message).then(sendResponse, () =>
-      sendResponse({ kind: "error" } satisfies AuthState),
-    );
-    return true;
+    if (isAuthRequest(message)) {
+      void handle(message).then(sendResponse, () =>
+        sendResponse({ kind: "error" } satisfies AuthState),
+      );
+      return true;
+    }
+    const route = getWorkspaceRoute(message);
+    if (route) {
+      void handleWorkspace(route).then(sendResponse, () =>
+        sendResponse({
+          ok: false,
+          message: "Couldn’t reach the upload service. Try again.",
+        }),
+      );
+      return true;
+    }
+    return false;
   });
 });
 
