@@ -37,5 +37,7 @@ for migration in "$supabase_dir"/migrations/*.sql; do
 done
 db -f "$supabase_dir/tests/profile-revision-schema.test.sql"
 
+npm --prefix "$supabase_dir/.." run build --workspace apps/backend
 AUTOFILL_TEST_PG_SOCKET="$test_dir" node --test \
-  "$supabase_dir/../apps/backend/src/features/profiles/onboarding-publication.integration.mjs"
+  "$supabase_dir/../apps/backend/src/features/profiles/onboarding-publication.integration.mjs" \
+  "$supabase_dir/../apps/backend/src/features/ingestion/pdf-revision.integration.mjs"

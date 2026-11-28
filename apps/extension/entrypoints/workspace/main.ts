@@ -77,8 +77,8 @@ function appendItem(list: HTMLElement, text: string): HTMLLIElement {
   return item;
 }
 
-function startJob(id: string) {
-  return workspaceApi.queueUpload(id);
+function startJob(id: string, pdf: boolean) {
+  return workspaceApi.queueUpload(id, pdf);
 }
 
 function describeUpload(upload: Workspace["uploads"][number]) {
@@ -116,10 +116,17 @@ function render(data: Workspace) {
     if (upload.job?.status === "complete") {
       appendItem(
         resultList,
-        `${upload.job.result.field} · ${upload.job.result.value} (sample from ${upload.fileName})`,
+        upload.job.result.kind === "profile_revision"
+          ? `Updated user.md to version ${upload.job.result.version} from ${upload.fileName}`
+          : `${upload.job.result.field} · ${upload.job.result.value} (sample from ${upload.fileName})`,
       );
     }
+    const canIngestSample =
+      upload.job?.status === "complete" &&
+      upload.job.result.kind === "fixture" &&
+      /\.pdf$/i.test(upload.fileName);
     if (
+      canIngestSample ||
       upload.status !== "ready" ||
       !upload.job ||
       upload.job.status === "pending_dispatch"
@@ -127,13 +134,16 @@ function render(data: Workspace) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "secondary";
-      button.textContent =
-        upload.status === "ready" ? "Retry processing" : "Verify upload";
+      button.textContent = canIngestSample
+        ? "Add PDF to profile"
+        : upload.status === "ready"
+          ? "Retry processing"
+          : "Verify upload";
       button.addEventListener("click", () =>
         run("Checking upload…", async () => {
           if (upload.status !== "ready")
             await workspaceApi.verifyUpload(upload.id);
-          await startJob(upload.id);
+          await startJob(upload.id, /\.pdf$/i.test(upload.fileName));
           setFeedback("Upload verified. Processing queued.");
         }),
       );
@@ -141,7 +151,7 @@ function render(data: Workspace) {
     }
   }
   if (!resultList.children.length)
-    appendItem(resultList, "Completed jobs will show a sample result here.");
+    appendItem(resultList, "Completed jobs will appear here.");
   const profile = data.profile;
   if (profile) {
     const values = [
@@ -297,9 +307,9 @@ async function upload(
   return ticket.documentId;
 }
 
-async function queueVerified(documentId: string) {
-  setFeedback("Upload verified. Starting the sample job…");
-  await startJob(documentId);
+async function queueVerified(documentId: string, pdf: boolean) {
+  setFeedback("Upload verified. Starting processing…");
+  await startJob(documentId, pdf);
   setFeedback("Upload verified. Processing queued.");
 }
 
@@ -317,7 +327,7 @@ uploadForm.addEventListener("submit", (event) => {
   run("Uploading your file…", async () => {
     const documentId = await upload(file, file.name, type);
     uploadForm.reset();
-    await queueVerified(documentId);
+    await queueVerified(documentId, type === "pdf");
   });
 });
 pasteForm.addEventListener("submit", (event) => {
@@ -328,7 +338,7 @@ pasteForm.addEventListener("submit", (event) => {
   run("Uploading your text…", async () => {
     const documentId = await upload(file, "Pasted text.txt", "text");
     pasteForm.reset();
-    await queueVerified(documentId);
+    await queueVerified(documentId, false);
   });
 });
 
@@ -338,6 +348,7 @@ element("sample-pdf").addEventListener("click", () => {
     if (!response.ok) throw new Error("The sample PDF couldn’t be opened.");
     await queueVerified(
       await upload(await response.blob(), "synthetic-upload.pdf", "pdf"),
+      true,
     );
   });
 });
@@ -354,7 +365,8 @@ void refresh().then(() => {
     return;
   }
   run("Reconnecting to your pending uploads…", async () => {
-    for (const upload of waiting) await startJob(upload.id);
+    for (const upload of waiting)
+      await startJob(upload.id, /\.pdf$/i.test(upload.fileName));
     setFeedback("");
   });
 });

@@ -30,6 +30,7 @@ export const uploadTicket = z.object({
 export const ingestionRequest = z
   .object({
     documentId: z.uuid(),
+    operation: z.literal("add_source").optional(),
     idempotencyKey: z.uuid(),
   })
   .strict();
@@ -57,7 +58,18 @@ export const ingestionJob = z.discriminatedUnion("status", [
     ...jobIds,
     status: z.enum(["pending_dispatch", "queued", "processing"]),
   }),
-  z.object({ ...jobIds, status: z.literal("complete"), result: fixtureResult }),
+  z.object({
+    ...jobIds,
+    status: z.literal("complete"),
+    result: z.discriminatedUnion("kind", [
+      fixtureResult,
+      z.object({
+        kind: z.literal("profile_revision"),
+        revisionId: z.uuid(),
+        version: z.number().int().positive(),
+      }),
+    ]),
+  }),
   z.object({ ...jobIds, status: z.literal("failed"), message: z.string() }),
 ]);
 export type IngestionJob = z.infer<typeof ingestionJob>;
