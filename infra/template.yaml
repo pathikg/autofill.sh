@@ -70,6 +70,12 @@ Resources:
             ApiId: !Ref UploadApi
             Path: /profile
             Method: PUT
+        SaveOnboarding:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref UploadApi
+            Path: /profile/onboarding
+            Method: PUT
         OpenUpload:
           Type: HttpApi
           Properties:

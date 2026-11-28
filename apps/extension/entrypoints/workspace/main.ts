@@ -37,6 +37,9 @@ let current: Workspace | undefined;
 let pollTimer: number | undefined;
 let active: Promise<void> | undefined;
 let editing = false;
+let onboardingAttempt:
+  | { submitted: string; idempotencyKey: string }
+  | undefined;
 let pollFailed = false;
 let selectedPanel = "uploads";
 
@@ -225,7 +228,19 @@ element("edit-profile").addEventListener("click", showBasics);
 
 function saveBasics(profile: OnboardingProfile) {
   run("Saving your details…", async () => {
-    await workspaceApi.saveProfile(profile);
+    if (current?.profile) {
+      await workspaceApi.saveProfile(profile);
+    } else {
+      const submitted = JSON.stringify(profile);
+      if (onboardingAttempt?.submitted !== submitted) {
+        onboardingAttempt = { submitted, idempotencyKey: crypto.randomUUID() };
+      }
+      await workspaceApi.saveOnboarding({
+        basics: profile,
+        idempotencyKey: onboardingAttempt.idempotencyKey,
+      });
+      onboardingAttempt = undefined;
+    }
     editing = false;
     showPanel(selectedPanel);
     setFeedback("");

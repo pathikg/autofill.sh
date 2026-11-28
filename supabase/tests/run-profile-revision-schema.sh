@@ -36,3 +36,6 @@ for migration in "$supabase_dir"/migrations/*.sql; do
   db -f "$migration"
 done
 db -f "$supabase_dir/tests/profile-revision-schema.test.sql"
+
+AUTOFILL_TEST_PG_SOCKET="$test_dir" node --test \
+  "$supabase_dir/../apps/backend/src/features/profiles/onboarding-publication.integration.mjs"

@@ -2,7 +2,10 @@ import {
   ingestionAccepted,
   ingestionRequest,
   type OnboardingProfile,
+  type OnboardingSaveRequest,
   onboardingProfile,
+  onboardingPublished,
+  onboardingSaveRequest,
   type UploadRequest,
   uploadRequest,
   uploadTicket,
@@ -22,6 +25,12 @@ export function getWorkspaceRoute(message: unknown) {
   )
     return null;
   switch (message.kind) {
+    case "workspace:save-onboarding": {
+      const result = onboardingSaveRequest.safeParse(message.body);
+      return result.success
+        ? { method: "PUT", path: "/profile/onboarding", body: result.data }
+        : null;
+    }
     case "workspace:save-profile": {
       const result = onboardingProfile.safeParse(message.body);
       return result.success
@@ -114,6 +123,11 @@ export const workspaceApi = {
   async saveProfile(body: OnboardingProfile) {
     return onboardingProfile.parse(
       await send({ kind: "workspace:save-profile", body }),
+    );
+  },
+  async saveOnboarding(body: OnboardingSaveRequest) {
+    return onboardingPublished.parse(
+      await send({ kind: "workspace:save-onboarding", body }),
     );
   },
   async openUpload(body: UploadRequest) {

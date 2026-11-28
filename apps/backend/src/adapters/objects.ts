@@ -24,6 +24,19 @@ export function createObjectStorage(config: {
     },
   });
   return {
+    async putProfileNotes(objectKey: string, markdown: string): Promise<void> {
+      await client.send(
+        new PutObjectCommand({
+          Bucket: config.bucket,
+          Key: objectKey,
+          Body: markdown,
+          ContentType: "text/markdown; charset=utf-8",
+          CacheControl: "no-store",
+          IfNoneMatch: "*",
+        }),
+        { abortSignal: AbortSignal.timeout(5_000) },
+      );
+    },
     signPut(upload: UploadRecord): Promise<string> {
       return getSignedUrl(
         client,

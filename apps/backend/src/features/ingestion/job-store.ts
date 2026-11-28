@@ -64,11 +64,11 @@ export function createJobStore(database: Pool) {
     },
     async find(userId: string, id: string): Promise<IngestionJob | null> {
       await database.query(
-        `update autofill.ingestion_jobs ${expired} and user_id = $1 and id = $2`,
+        `update autofill.ingestion_jobs ${expired} and user_id = $1 and id = $2 and document_id is not null`,
         [userId, id],
       );
       const { rows } = await database.query<JobRow>(
-        `select ${jobColumns} from autofill.ingestion_jobs where user_id = $1 and id = $2`,
+        `select ${jobColumns} from autofill.ingestion_jobs where user_id = $1 and id = $2 and document_id is not null`,
         [userId, id],
       );
       return rows[0] ? toJob(rows[0]) : null;

@@ -85,6 +85,19 @@ export const onboardingProfile = z
   .strict();
 export type OnboardingProfile = z.infer<typeof onboardingProfile>;
 
+export const onboardingSaveRequest = z
+  .object({
+    basics: onboardingProfile,
+    idempotencyKey: z.uuid().transform((key) => key.toLowerCase()),
+  })
+  .strict();
+export type OnboardingSaveRequest = z.infer<typeof onboardingSaveRequest>;
+export const onboardingPublished = z.object({
+  profile: onboardingProfile,
+  revisionId: z.uuid(),
+  version: z.literal(1),
+});
+
 export const workspace = z.object({
   profile: onboardingProfile.nullable(),
   uploads: z.array(

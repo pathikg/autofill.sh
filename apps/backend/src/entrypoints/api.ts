@@ -3,6 +3,7 @@ import {
   documentContentTypes,
   ingestionRequest,
   onboardingProfile,
+  onboardingSaveRequest,
   uploadRequest,
 } from "@autofill-sh/contracts";
 import { SendMessageCommand, SQSClient } from "@aws-sdk/client-sqs";
@@ -15,6 +16,7 @@ import {
   type UploadRecord,
 } from "../features/documents/document-store.ts";
 import { createJobStore } from "../features/ingestion/job-store.ts";
+import { createOnboardingPublisher } from "../features/profiles/onboarding-publication.ts";
 import { createProfileStore } from "../features/profiles/profile-store.ts";
 
 type ApiEvent = Pick<
@@ -34,6 +36,7 @@ interface ApiDependencies {
   objects: ReturnType<typeof createObjectStorage>;
   jobs: ReturnType<typeof createJobStore>;
   profiles: ReturnType<typeof createProfileStore>;
+  publishOnboarding: ReturnType<typeof createOnboardingPublisher>;
   dispatch: (jobId: string) => Promise<void>;
 }
 
@@ -66,6 +69,7 @@ export function createApiHandler(dependencies: ApiDependencies) {
     objects,
     jobs,
     profiles,
+    publishOnboarding,
     dispatch,
   } = dependencies;
 
@@ -178,6 +182,35 @@ export function createApiHandler(dependencies: ApiDependencies) {
         await profiles.save(userId, profile.data);
         return reply(200, profile.data);
       }
+      if (method === "PUT" && path === "/profile/onboarding") {
+        const input = onboardingSaveRequest.safeParse(readBody(event));
+        if (!input.success)
+          return problem(400, "Check your profile details and try again.");
+        const outcome = await publishOnboarding(userId, input.data);
+        switch (outcome.kind) {
+          case "published":
+            return reply(200, {
+              profile: outcome.basics,
+              revisionId: outcome.revisionId,
+              version: 1,
+            });
+          case "conflict":
+            return problem(
+              409,
+              "This onboarding request conflicts with a saved profile. Reopen the workspace to see your saved details.",
+            );
+          case "expired":
+            return problem(
+              410,
+              "This save expired. Reopen the workspace to start a new save.",
+            );
+          case "retry":
+            return problem(
+              503,
+              "The profile could not be published yet. Try saving again.",
+            );
+        }
+      }
       return problem(404, "This API route doesn’t exist.");
     } catch {
       return problem(500, "We couldn’t complete the request. Try again.");
@@ -202,18 +235,23 @@ function configureApi() {
   const database = createDatabase(requireEnv("DATABASE_URL"));
   const queueUrl = requireEnv("INGESTION_QUEUE_URL");
   const sqs = new SQSClient({});
+  const objects = createObjectStorage({
+    endpoint: requireEnv("R2_ENDPOINT"),
+    bucket: requireEnv("R2_BUCKET"),
+    accessKeyId: requireEnv("R2_ACCESS_KEY_ID"),
+    secretAccessKey: requireEnv("R2_SECRET_ACCESS_KEY"),
+  });
   return createApiHandler({
     authenticate: createAuthenticator(requireEnv("SUPABASE_URL")),
     createId: randomUUID,
     documents: createDocumentStore(database),
-    objects: createObjectStorage({
-      endpoint: requireEnv("R2_ENDPOINT"),
-      bucket: requireEnv("R2_BUCKET"),
-      accessKeyId: requireEnv("R2_ACCESS_KEY_ID"),
-      secretAccessKey: requireEnv("R2_SECRET_ACCESS_KEY"),
-    }),
+    objects,
     jobs: createJobStore(database),
     profiles: createProfileStore(database),
+    publishOnboarding: createOnboardingPublisher(
+      database,
+      objects.putProfileNotes,
+    ),
     async dispatch(jobId) {
       await sqs.send(
         new SendMessageCommand({ QueueUrl: queueUrl, MessageBody: jobId }),
