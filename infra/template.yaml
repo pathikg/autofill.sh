@@ -3,6 +3,9 @@ Transform: AWS::Serverless-2016-10-31
 Description: autofill.sh milestone 1
 
 Parameters:
+  PiModelApiKey:
+    Type: String
+    NoEcho: true
   SupabaseUrl:
     Type: String
   ApiDatabaseUrl:
@@ -122,10 +125,16 @@ Resources:
     Properties:
       CodeUri: ../apps/backend/dist/lambda/ingestion/
       Handler: index.handler
-      Timeout: 15
+      Timeout: 75
+      MemorySize: 768
       Environment:
         Variables:
           DATABASE_URL: !Ref WorkerDatabaseUrl
+          PI_MODEL_API_KEY: !Ref PiModelApiKey
+          R2_ENDPOINT: !Ref R2Endpoint
+          R2_BUCKET: !Ref R2Bucket
+          R2_ACCESS_KEY_ID: !Ref R2AccessKeyId
+          R2_SECRET_ACCESS_KEY: !Ref R2SecretAccessKey
       Events:
         Queue:
           Type: SQS

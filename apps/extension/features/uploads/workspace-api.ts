@@ -12,6 +12,7 @@ import {
   uploadVerified,
   workspace,
 } from "@autofill-sh/contracts";
+import { v5 as uuidV5 } from "uuid";
 import { browser } from "wxt/browser";
 
 export function getWorkspaceRoute(message: unknown) {
@@ -140,11 +141,17 @@ export const workspaceApi = {
       await send({ kind: "workspace:verify-upload", body: documentId }),
     );
   },
-  async queueUpload(documentId: string) {
+  async queueUpload(documentId: string, pdf: boolean) {
     return ingestionAccepted.parse(
       await send({
         kind: "workspace:queue-upload",
-        body: { documentId, idempotencyKey: documentId },
+        body: {
+          documentId,
+          idempotencyKey: pdf
+            ? uuidV5("autofill.sh/add_source", documentId)
+            : documentId,
+          ...(pdf ? { operation: "add_source" } : {}),
+        },
       }),
     );
   },

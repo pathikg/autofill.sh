@@ -43,23 +43,33 @@ export function createJobStore(database: Pool) {
     ): Promise<JobCreation> {
       // A separate read sees a competing committed insert after ON CONFLICT waits.
       await database.query(
-        `insert into autofill.ingestion_jobs (id, user_id, document_id, idempotency_key)
-         select $1, user_id, id, $4 from autofill.documents
-         where user_id = $2 and id = $3 and status = 'ready'
+        `insert into autofill.ingestion_jobs (id, user_id, document_id, idempotency_key, operation)
+         select $1, user_id, id, $4, $5 from autofill.documents
+         where user_id = $2 and id = $3 and status = 'ready' and ($5 <> 'add_source' or content_type='application/pdf')
          on conflict (user_id, idempotency_key) do nothing`,
-        [randomUUID(), userId, request.documentId, request.idempotencyKey],
+        [
+          randomUUID(),
+          userId,
+          request.documentId,
+          request.idempotencyKey,
+          request.operation ?? "legacy_sample",
+        ],
       );
       await database.query(
         `update autofill.ingestion_jobs ${expired} and user_id = $1 and idempotency_key = $2`,
         [userId, request.idempotencyKey],
       );
-      const { rows } = await database.query<JobRow>(
-        `select ${jobColumns} from autofill.ingestion_jobs where user_id = $1 and idempotency_key = $2`,
+      const { rows } = await database.query<JobRow & { operation: string }>(
+        `select ${jobColumns}, operation from autofill.ingestion_jobs where user_id = $1 and idempotency_key = $2`,
         [userId, request.idempotencyKey],
       );
       const target = rows[0];
       if (!target) return { kind: "not-ready" };
-      if (target.documentId !== request.documentId) return { kind: "conflict" };
+      if (
+        target.documentId !== request.documentId ||
+        target.operation !== (request.operation ?? "legacy_sample")
+      )
+        return { kind: "conflict" };
       return { kind: "found", job: toJob(target) };
     },
     async find(userId: string, id: string): Promise<IngestionJob | null> {
@@ -92,8 +102,8 @@ export function createJobStore(database: Pool) {
       );
       const result = await database.query(
         `update autofill.ingestion_jobs
-         set status = 'processing', lease_id = $2, lease_until = now() + interval '30 seconds'
-         where id = $1 and deadline_at > now()
+         set status = 'processing', lease_id = $2, lease_until = now() + interval '85 seconds'
+         where id = $1 and operation in ('add_source','legacy_sample') and deadline_at > now()
            and (status in ('pending_dispatch', 'queued') or (status = 'processing' and lease_until <= now()))`,
         [id, lease],
       );

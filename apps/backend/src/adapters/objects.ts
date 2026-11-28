@@ -1,4 +1,5 @@
 import {
+  GetObjectCommand,
   HeadObjectCommand,
   PutObjectCommand,
   S3Client,
@@ -24,6 +25,14 @@ export function createObjectStorage(config: {
     },
   });
   return {
+    async read(objectKey: string): Promise<Uint8Array> {
+      const result = await client.send(
+        new GetObjectCommand({ Bucket: config.bucket, Key: objectKey }),
+        { abortSignal: AbortSignal.timeout(8000) },
+      );
+      if (!result.Body) throw new Error("Missing object body");
+      return result.Body.transformToByteArray();
+    },
     async putProfileNotes(objectKey: string, markdown: string): Promise<void> {
       await client.send(
         new PutObjectCommand({
