@@ -19,3 +19,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - name: Test the Postgres migration
+        run: sh supabase/tests/run-profile-revision-schema.sh
