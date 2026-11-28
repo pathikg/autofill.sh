@@ -2,6 +2,8 @@
 
 A Chrome extension that turns uploaded documents into an editable profile and uses it to fill selected web form fields. This scaffold is the starting point for the V1 implementation.
 
+See the [visual V1 roadmap](docs/v1-roadmap.md) for the milestones from sign-in and upload through Quick Fill and sidebar chat.
+
 ## Run the checks
 
 Use Node.js 24 and npm from the repository root.
