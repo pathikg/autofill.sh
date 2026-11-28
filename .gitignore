@@ -3,6 +3,7 @@ dist/
 .output/
 .wxt/
 .aws-sam/
+supabase/.temp/
 *.tsbuildinfo
 .env
 .env.*

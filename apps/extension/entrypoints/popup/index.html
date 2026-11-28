@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>autofill.sh</title>
+  </head>
+  <body>
+    <main class="popup">
+      <header class="brand">
+        <span class="brand-icon" aria-hidden="true"></span>
+        <span>autofill.sh</span>
+      </header>
+      <div class="form-preview" aria-hidden="true">
+        <div class="preview-paper">
+          <div class="preview-field"><i></i><span></span></div>
+          <div class="preview-field"><i></i><span></span></div>
+          <div class="preview-field"><i></i><span></span></div>
+        </div>
+      </div>
+      <section aria-labelledby="heading">
+        <h1 id="heading">Save your details once.</h1>
+        <p id="description">Sign in to set up a profile you can reuse on web forms.</p>
+        <div class="actions">
+          <button id="sign-in" class="google-button" type="button" disabled>
+            <img src="/google-sign-in.png" alt="Sign in with Google" width="180" height="40">
+          </button>
+          <button id="sign-out" class="sign-out" type="button" hidden>Sign out</button>
+        </div>
+        <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

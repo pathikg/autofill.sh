@@ -4,10 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test": "node --test features/auth/*.test.mjs",
     "typecheck": "wxt prepare && tsc -p tsconfig.json",
     "build": "wxt build -b chrome --mv3"
   },
   "devDependencies": {
     "wxt": "^0.21.5"
+  },
+  "dependencies": {
+    "@supabase/auth-js": "^2.119.2"
   }
 }
