@@ -4,6 +4,14 @@ A Chrome extension that turns uploaded documents into an editable profile and us
 
 See the [visual V1 roadmap](docs/v1-roadmap.md) for the milestones and the [V1 design](docs/v1-design.md) for how the services fit together.
 
+## Document ingestion design
+
+Today, the worker reads selectable PDF text and updates a single versioned `user.md`. The proposal below adds format-specific extraction and batches documents before updating the profile.
+
+![Proposed flow from uploaded documents through format-specific extraction to a cited profile](docs/architecture/document-ingestion.svg)
+
+[Editable Excalidraw source](docs/architecture/document-ingestion.excalidraw) · [Design decisions and OCR candidates](docs/v1-design.md#proposed-multi-document-ingestion)
+
 ## Run the checks
 
 Use Node.js 24 and npm from the repository root.

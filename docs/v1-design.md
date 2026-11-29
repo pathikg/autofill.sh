@@ -37,3 +37,13 @@ Keep the first fill API synchronous and use one model call for the whole form as
 ## Later decisions
 
 Defer GraphRAG until a measured retrieval problem warrants it. Evaluate Aadhaar, PAN, and payment-card handling separately before accepting those details. Use synthetic documents for the upload demo.
+
+## Proposed multi-document ingestion
+
+Each document produces a private Markdown extract with a stable source ID and version. Preserve table headers and rows, page boundaries, document sections, and spreadsheet cell ranges so a reader can trace a profile fact back to its source. The current implementation stores uploaded originals and published profiles in private R2. Storage and retention for the proposed intermediate extracts are open decisions.
+
+For PDFs, compare embedded text with a small file-capable model on pages where layout carries meaning. For scans, evaluate OpenRouter's Mistral OCR parser against a direct file-capable model on synthetic examples with known table cells and page references. DOCX paragraphs and tables, CSV records, and XLSX sheets can use format-specific readers. Pi handles unsupported layouts through a skill or returns a review state. [OpenRouter OCR comparison](https://openrouter.ai/blog/insights/best-ocr-model/) · [OpenRouter table extraction study](https://openrouter.ai/blog/tutorials/extract-tables-from-pdf-llm/)
+
+Once the expected extracts are ready, the orchestrator reads the current revision to choose create or update. Onboarding may already have published v1 before the first upload. An update uses the current profile and the changed extracts. The worker checks citations and the base revision before publishing. Future field matching can use the cited Markdown directly. A graph can be evaluated later if matching tests show a need.
+
+GitHub tracks the editable scene and its SVG preview together. To revise the diagram, open the `.excalidraw` file in Excalidraw, save the scene, export the SVG, and commit both in the same PR.
