@@ -14,12 +14,14 @@ export interface JobRow {
   status: string;
   result: unknown;
   failure: string | null;
+  progress?: unknown;
 }
 
 export function toJob(row: JobRow): IngestionJob {
   return ingestionJob.parse({
     ...row,
     createdAt: new Date(row.createdAt).toISOString(),
+    progress: row.status === "processing" ? row.progress : undefined,
     message: row.failure,
   });
 }
@@ -33,7 +35,7 @@ const expired = `set status = 'failed', failure = 'The job reached its deadline.
                      lease_id = null, lease_until = null
                  where status in ('pending_dispatch', 'queued', 'processing') and deadline_at <= now()`;
 const jobColumns =
-  'id, document_id as "documentId", created_at as "createdAt", status, result, failure';
+  'id, document_id as "documentId", created_at as "createdAt", status, result, failure, progress';
 
 export function createJobStore(database: Pool) {
   return {
@@ -102,7 +104,7 @@ export function createJobStore(database: Pool) {
       );
       const result = await database.query(
         `update autofill.ingestion_jobs
-         set status = 'processing', lease_id = $2, lease_until = now() + interval '85 seconds'
+         set progress=null,status = 'processing', lease_id = $2, lease_until = now() + interval '85 seconds'
          where id = $1 and operation in ('add_source','legacy_sample') and deadline_at > now()
            and (status in ('pending_dispatch', 'queued') or (status = 'processing' and lease_until <= now()))`,
         [id, lease],
