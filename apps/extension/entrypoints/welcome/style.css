@@ -1,0 +1,62 @@
+@import "@fontsource/inter/latin-400.css";
+@import "@fontsource/playfair-display/latin-500.css";
+
+body {
+  margin: 0;
+  padding: 20px;
+  min-height: 100svh;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  background: #fbfaf6;
+  color: #182238;
+  font:
+    16px / 1.5 Inter,
+    sans-serif;
+}
+main {
+  width: min(100%, 480px);
+  border: 1px solid #d8dcd6;
+  border-radius: 20px;
+  overflow: hidden;
+  background: white;
+}
+.meadow {
+  height: 110px;
+  background:
+    #1544ec url("../../../../packages/brand/meadow.webp") center 55% / cover;
+}
+section {
+  padding: clamp(20px, 4vw, 36px);
+}
+h1 {
+  font:
+    500 38px / 1.1 "Playfair Display",
+    Georgia,
+    serif;
+  margin: 18px 0 10px;
+}
+p {
+  margin: 0 0 22px;
+  color: #495665;
+}
+button {
+  font: inherit;
+  padding: 10px 18px;
+  border-radius: 24px;
+  border: 1px solid #1544ec;
+  background: #1544ec;
+  color: white;
+  cursor: pointer;
+}
+#sign-out {
+  background: white;
+  color: #28469e;
+}
+button:disabled {
+  opacity: 0.6;
+}
+#feedback {
+  display: block;
+  margin-top: 8px;
+}

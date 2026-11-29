@@ -37,27 +37,80 @@ Resources:
                 Action: [s3:ListBucket, s3:GetBucketLocation]
                 Resource: !Sub arn:${AWS::Partition}:s3:::autofill-sh-dev-artifacts-${AWS::AccountId}
               - Effect: Allow
-                Action: [cloudformation:CreateChangeSet, cloudformation:DescribeChangeSet, cloudformation:ExecuteChangeSet, cloudformation:DeleteChangeSet, cloudformation:DescribeStacks, cloudformation:DescribeStackEvents]
+                Action:
+                  [
+                    cloudformation:CreateChangeSet,
+                    cloudformation:DescribeChangeSet,
+                    cloudformation:ExecuteChangeSet,
+                    cloudformation:DeleteChangeSet,
+                    cloudformation:DescribeStacks,
+                    cloudformation:DescribeStackEvents,
+                  ]
                 Resource: !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/autofill-sh-dev/*
               - Effect: Allow
                 Action: cloudformation:CreateChangeSet
                 Resource: !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:aws:transform/Serverless-2016-10-31
               - Effect: Allow
-                Action: [lambda:GetFunction*, lambda:CreateFunction, lambda:DeleteFunction, lambda:UpdateFunctionCode, lambda:UpdateFunctionConfiguration, lambda:ListTags, lambda:TagResource, lambda:UntagResource, lambda:AddPermission, lambda:RemovePermission, lambda:GetPolicy]
+                Action:
+                  [
+                    lambda:GetFunction*,
+                    lambda:CreateFunction,
+                    lambda:DeleteFunction,
+                    lambda:UpdateFunctionCode,
+                    lambda:UpdateFunctionConfiguration,
+                    lambda:ListTags,
+                    lambda:TagResource,
+                    lambda:UntagResource,
+                    lambda:AddPermission,
+                    lambda:RemovePermission,
+                    lambda:GetPolicy,
+                  ]
                 Resource: !Sub arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:autofill-sh-dev-*
               - Effect: Allow
-                Action: [lambda:GetEventSourceMapping, lambda:UpdateEventSourceMapping, lambda:ListTags]
+                Action:
+                  [
+                    lambda:GetEventSourceMapping,
+                    lambda:UpdateEventSourceMapping,
+                    lambda:ListTags,
+                  ]
                 Resource: !Sub arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:event-source-mapping:${QueueMappingId}
               - Effect: Allow
-                Action: [sqs:GetQueueAttributes, sqs:GetQueueUrl, sqs:SetQueueAttributes, sqs:TagQueue, sqs:UntagQueue, sqs:ListQueueTags]
+                Action:
+                  [
+                    sqs:GetQueueAttributes,
+                    sqs:GetQueueUrl,
+                    sqs:SetQueueAttributes,
+                    sqs:TagQueue,
+                    sqs:UntagQueue,
+                    sqs:ListQueueTags,
+                  ]
                 Resource: !Sub arn:${AWS::Partition}:sqs:${AWS::Region}:${AWS::AccountId}:autofill-sh-dev-*
               - Effect: Allow
-                Action: [apigateway:GET, apigateway:PUT, apigateway:PATCH, apigateway:POST, apigateway:DELETE]
+                Action:
+                  [
+                    apigateway:GET,
+                    apigateway:PUT,
+                    apigateway:PATCH,
+                    apigateway:POST,
+                    apigateway:DELETE,
+                  ]
                 Resource:
                   - !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}::/apis/${ApiId}
                   - !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}::/apis/${ApiId}/*
               - Effect: Allow
-                Action: [iam:GetRole, iam:GetRolePolicy, iam:CreateRole, iam:DeleteRole, iam:PutRolePolicy, iam:DeleteRolePolicy, iam:ListRolePolicies, iam:ListAttachedRolePolicies, iam:TagRole, iam:UntagRole]
+                Action:
+                  [
+                    iam:GetRole,
+                    iam:GetRolePolicy,
+                    iam:CreateRole,
+                    iam:DeleteRole,
+                    iam:PutRolePolicy,
+                    iam:DeleteRolePolicy,
+                    iam:ListRolePolicies,
+                    iam:ListAttachedRolePolicies,
+                    iam:TagRole,
+                    iam:UntagRole,
+                  ]
                 Resource:
                   - !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/autofill-sh-dev-ApiFunctionRole-*
                   - !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/autofill-sh-dev-IngestionFunctionRole-*

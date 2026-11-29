@@ -4,6 +4,7 @@ import type {
   Workspace,
 } from "@autofill-sh/contracts";
 import { maxUploadBytes } from "@autofill-sh/contracts";
+import MarkdownIt from "markdown-it";
 import { parseServiceUrl } from "../../features/service-url";
 import { workspaceApi } from "../../features/uploads/workspace-api";
 import "./style.css";
@@ -43,7 +44,32 @@ let onboardingAttempt:
 let pollFailed = false;
 let selectedPanel = "uploads";
 
+const markdown = new MarkdownIt({ html: false, linkify: false }).disable([
+  "image",
+  "link",
+  "autolink",
+]);
+let notesRequest = 0;
+async function loadNotes() {
+  const request = ++notesRequest;
+  const target = element("published-notes");
+  target.textContent = "Loading profile notes…";
+  element("revision").textContent = "";
+  try {
+    const notes = await workspaceApi.notes();
+    if (request !== notesRequest) return;
+    if (notes) {
+      target.innerHTML = markdown.render(notes.markdown);
+      element("revision").textContent = `user.md · v${notes.version}`;
+      if (notes.markdown.trim() === "# Profile notes")
+        target.append("Upload a PDF to add details to your profile.");
+    } else target.textContent = "You don’t have published profile notes yet.";
+  } catch (error) {
+    if (request === notesRequest) target.textContent = describeError(error);
+  }
+}
 function showPanel(id: string) {
+  if (id === "saved-info") void loadNotes();
   selectedPanel = id;
   for (const button of document.querySelectorAll<HTMLButtonElement>(
     "[data-panel]",
@@ -101,7 +127,20 @@ function describeUpload(upload: Workspace["uploads"][number]) {
 }
 
 function render(data: Workspace) {
+  const previous = current;
   current = data;
+  if (
+    selectedPanel === "saved-info" &&
+    data.uploads.some(
+      (upload) =>
+        upload.job?.status === "complete" &&
+        !previous?.uploads.some(
+          (old) =>
+            old.job?.id === upload.job?.id && old.job?.status === "complete",
+        ),
+    )
+  )
+    void loadNotes();
   onboarding.hidden = Boolean(data.profile) && !editing;
   content.hidden = !onboarding.hidden;
 

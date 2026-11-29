@@ -7,8 +7,8 @@
   </head>
   <body>
     <main class="workspace">
-      <header class="brand"><span aria-hidden="true">✓</span> autofill.sh</header>
-      <h1>Your workspace</h1>
+      <header><a class="brand" href="./welcome.html"><span aria-hidden="true">✓</span> autofill.sh</a></header>
+      <div class="workspace-banner"><h1>Your workspace</h1></div>
       <p id="feedback" role="status" aria-live="polite">Loading your workspace…</p>
       <section id="onboarding" class="panel" hidden>
         <h2>Start with the basics</h2>
@@ -28,7 +28,7 @@
       <div id="workspace-content" hidden>
         <nav class="sections" aria-label="Workspace sections">
           <button type="button" data-panel="uploads" aria-pressed="true">Uploads</button>
-          <button type="button" data-panel="saved-info" aria-pressed="false">Saved info</button>
+          <button type="button" data-panel="saved-info" aria-pressed="false">Profile</button>
           <button type="button" data-panel="chat" aria-pressed="false">Chat preview</button>
         </nav>
         <section id="uploads" class="panel">
@@ -50,10 +50,10 @@
           <ul id="upload-list"></ul>
         </section>
         <section id="saved-info" class="panel" hidden>
-          <h2>Saved info</h2>
+          <div class="profile-title"><h2>Your profile</h2><span id="revision"></span></div><article id="published-notes" aria-live="polite"></article><details><summary>Onboarding details</summary>
           <dl id="profile-list"></dl>
           <button id="edit-profile" type="button" class="secondary">Edit basics</button>
-          <h3>Sample results</h3>
+          </details><h3>Processing history</h3>
           <ul id="result-list"></ul>
         </section>
         <section id="chat" class="panel" hidden>
