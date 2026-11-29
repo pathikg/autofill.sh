@@ -83,11 +83,15 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
           allowed-account-ids: "140627073986"
       - name: Package and update dev
+        env:
+          INGESTION_USER_ID: ${{ secrets.DEV_INGESTION_USER_ID }}
         if: steps.revision.outputs.current == 'true'
         run: |
+          : "${INGESTION_USER_ID:?Set DEV_INGESTION_USER_ID before deploying}"
           aws cloudformation package --template-file infra/template.yaml \
             --s3-bucket "$BUCKET" --s3-prefix github-deploy --output-template-file "$RUNNER_TEMP/dev.yml"
           aws cloudformation deploy --template-file "$RUNNER_TEMP/dev.yml" --stack-name "$STACK" \
+            --parameter-overrides "IngestionUserId=$INGESTION_USER_ID" \
             --capabilities CAPABILITY_IAM --no-fail-on-empty-changeset
       - name: Verify the deployed API
         if: steps.revision.outputs.current == 'true'

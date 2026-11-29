@@ -30,6 +30,7 @@ const completePath = new RegExp(`^/uploads/(${uuidPath})/complete$`, "i");
 const jobPath = new RegExp(`^/ingestion-jobs/(${uuidPath})$`, "i");
 
 interface ApiDependencies {
+  ingestionUserId: string | undefined;
   authenticate: (token: string) => Promise<string | null>;
   createId: () => string;
   documents: ReturnType<typeof createDocumentStore>;
@@ -136,6 +137,11 @@ export function createApiHandler(dependencies: ApiDependencies) {
       }
 
       if (method === "POST" && path === "/ingestion-jobs") {
+        if (userId !== dependencies.ingestionUserId)
+          return problem(
+            403,
+            "Document processing is restricted during development.",
+          );
         const input = ingestionRequest.safeParse(readBody(event));
         if (!input.success)
           return problem(400, "Provide a document and request ID.");
@@ -251,6 +257,7 @@ function configureApi() {
     secretAccessKey: requireEnv("R2_SECRET_ACCESS_KEY"),
   });
   return createApiHandler({
+    ingestionUserId: process.env.INGESTION_USER_ID,
     authenticate: createAuthenticator(requireEnv("SUPABASE_URL")),
     createId: randomUUID,
     documents: createDocumentStore(database),
