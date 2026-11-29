@@ -40,7 +40,7 @@ interface ApiDependencies {
   dispatch: (jobId: string) => Promise<void>;
 }
 
-const reply = (statusCode: number, body: object) => ({
+const reply = (statusCode: number, body: object | null) => ({
   statusCode,
   headers: { "content-type": "application/json", "cache-control": "no-store" },
   body: JSON.stringify(body),
@@ -167,6 +167,15 @@ export function createApiHandler(dependencies: ApiDependencies) {
         return job ? reply(200, job) : problem(404, "Job not found.");
       }
 
+      if (method === "GET" && path === "/profile/notes") {
+        const revision = await profiles.currentRevision(userId);
+        if (!revision) return reply(200, null);
+        const bytes = await objects.read(revision.object_key);
+        return reply(200, {
+          version: revision.version,
+          markdown: new TextDecoder().decode(bytes),
+        });
+      }
       if (method === "GET" && path === "/workspace") {
         await jobs.expireOwned(userId);
         const [profile, uploads] = await Promise.all([

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Welcome · autofill.sh</title>
+  </head>
+  <body>
+    <header class="mast">
+      <a class="wordmark" href="#top"
+        ><span class="mark" aria-hidden="true">✓</span>autofill.sh</a
+      >
+      <nav>
+        <a href="#profile-example">Profile preview</a
+        ><a href="#how">How it works</a>
+      </nav>
+    </header>
+    <main id="top">
+      <section class="hero">
+        <div class="hero-text">
+          <h1>Your details,<br /><em>in one place.</em></h1>
+          <p>
+            Turn your documents into a personal profile you can read, with a
+            source for every detail.
+          </p>
+          <div class="actions">
+            <button type="button" id="sign-in" disabled>
+              Continue with Google <span aria-hidden="true">↗</span></button
+            ><button type="button" id="open-workspace" hidden>
+              Open workspace <span aria-hidden="true">↗</span></button
+            ><button type="button" id="sign-out" class="quiet" hidden>
+              Sign out
+            </button>
+          </div>
+          <small id="feedback" role="status"></small>
+        </div>
+        <div class="demo" id="profile-example">
+          <div class="demo-bar">
+            <span><i></i> Profile preview</span><small>SAMPLE</small>
+          </div>
+          <div class="tabs">
+            <button type="button" id="notes-tab" aria-pressed="true">
+              Profile</button
+            ><button type="button" id="source-tab" aria-pressed="false">
+              Source
+            </button>
+          </div>
+          <div class="sheet">
+            <small id="sheet-meta">user.md / v2</small>
+            <h2 id="sheet-title">Avery Morgan</h2>
+            <p id="sheet-body">
+              Product designer with experience designing accessible public
+              services.
+            </p>
+            <div class="citation" id="sheet-source">↳ Résumé.pdf · page 1</div>
+          </div>
+        </div>
+      </section>
+      <section id="how" class="how">
+        <h2>From document<br />to profile.</h2>
+        <div>
+          <h3>Start with the basics</h3>
+          <p>
+            Add a name and contact details, or skip straight to your first
+            upload.
+          </p>
+        </div>
+        <div>
+          <h3>Bring a document</h3>
+          <p>
+            Upload a PDF with selectable text. Review the details it adds to
+            your profile and follow each page citation.
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer><span>autofill.sh</span><a href="#top">Back to top ↑</a></footer>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

@@ -167,3 +167,130 @@ dd {
   border-radius: 9px;
   background: #e4efe8;
 }
+
+@font-face {
+  font-family: WorkspaceDisplay;
+  src: url("@fontsource/playfair-display/files/playfair-display-latin-500-normal.woff2")
+    format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: WorkspaceSans;
+  src: url("@fontsource/inter/files/inter-latin-400-normal.woff2")
+    format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  font-family: WorkspaceSans, system-ui, sans-serif;
+  color: #1b2436;
+  background: #f8f8f4;
+}
+.workspace {
+  max-width: 990px;
+}
+.brand {
+  color: #172238;
+  text-decoration: none;
+  width: fit-content;
+  font-size: 20px;
+  letter-spacing: -1px;
+}
+.brand span,
+button {
+  background: #1544ec;
+  color: white;
+  border-color: #1544ec;
+}
+.workspace-banner {
+  margin-top: 22px;
+  border-radius: 18px;
+  padding: 32px;
+  min-height: 145px;
+  display: flex;
+  align-items: end;
+  background:
+    linear-gradient(90deg, #172e5c99, transparent),
+    url("/assets/meadow.webp") center 53% / cover;
+}
+h1,
+h2 {
+  font-family: WorkspaceDisplay, Georgia, serif;
+  font-weight: 500;
+}
+h1 {
+  margin: 0;
+  color: white;
+  letter-spacing: -0.05em;
+}
+h2 {
+  font-size: 33px;
+}
+p {
+  color: #4c5768;
+}
+.panel {
+  background: white;
+  border-color: #d9dce3;
+}
+.secondary,
+.sections button[aria-pressed="false"] {
+  background: white;
+  border-color: #d0d7e2;
+  color: #23438d;
+}
+.sections button[aria-pressed="true"] {
+  color: white;
+  background: #1544ec;
+}
+.example {
+  background: #eef2ff;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline-color: #1544ec;
+}
+.profile-title {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#revision {
+  font: 13px monospace;
+  color: #36569b;
+}
+#published-notes {
+  background: #fafaf8;
+  border: 1px solid #dddfe6;
+  border-radius: 12px;
+  padding: clamp(16px, 4vw, 32px);
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+}
+#published-notes h1,
+#published-notes h2 {
+  font-size: 26px;
+  color: #172238;
+  margin: 0 0 14px;
+}
+#published-notes li {
+  line-height: 1.65;
+  margin-bottom: 12px;
+}
+@media (max-width: 620px) {
+  .workspace {
+    padding: 22px 15px 36px;
+  }
+  .workspace-banner {
+    padding: 20px;
+    min-height: 118px;
+  }
+  .sections {
+    flex-wrap: wrap;
+  }
+}

@@ -61,6 +61,12 @@ Resources:
             ApiId: !Ref UploadApi
             Path: /health
             Method: GET
+        ProfileNotes:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref UploadApi
+            Path: /profile/notes
+            Method: GET
         Workspace:
           Type: HttpApi
           Properties:

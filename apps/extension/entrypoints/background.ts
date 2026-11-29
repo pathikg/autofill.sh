@@ -18,6 +18,12 @@ import {
 } from "../features/uploads/workspace-api";
 
 export default defineBackground(() => {
+  browser.runtime.onInstalled.addListener(({ reason }) => {
+    if (reason === "install")
+      void browser.tabs.create({
+        url: browser.runtime.getURL("/welcome.html"),
+      });
+  });
   const projectUrl = parseServiceUrl(import.meta.env.WXT_SUPABASE_URL);
   const uploadApiUrl = parseServiceUrl(import.meta.env.WXT_UPLOAD_API_URL);
   const key: unknown = import.meta.env.WXT_SUPABASE_PUBLISHABLE_KEY;
