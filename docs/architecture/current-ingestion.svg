@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="984" height="931" viewBox="0 0 984 931" role="img" aria-labelledby="title"><title id="title">Current PDF ingestion in dev</title><rect width="100%" height="100%" fill="white"/>
+<text x="20" y="42" font-family="Arial,sans-serif" font-size="30" fill="#203844">Current PDF ingestion in dev</text>
+<rect x="20" y="75" width="944" height="82" rx="12" fill="#d8f4ea" stroke="#203844"/>
+<text x="38" y="105" font-family="Arial,sans-serif" font-size="21" fill="#203844">Onboarding publishes v1</text>
+<text x="38" y="134" font-family="Arial,sans-serif" font-size="16" fill="#203844">Saving basics, even with uploads skipped, creates the initial private user.md.</text>
+<path d="M492 159 v22 m-5 -6 l5 6 5 -6" fill="none" stroke="#203844" stroke-width="2"/>
+<rect x="20" y="187" width="944" height="82" rx="12" fill="#dfedff" stroke="#203844"/>
+<text x="38" y="217" font-family="Arial,sans-serif" font-size="21" fill="#203844">Extension uploads one PDF</text>
+<text x="38" y="246" font-family="Arial,sans-serif" font-size="16" fill="#203844">The API signs a create-only URL. The extension uploads to R2 and asks the API to verify the file.</text>
+<path d="M492 271 v22 m-5 -6 l5 6 5 -6" fill="none" stroke="#203844" stroke-width="2"/>
+<rect x="20" y="299" width="944" height="100" rx="12" fill="#dfedff" stroke="#203844"/>
+<text x="38" y="329" font-family="Arial,sans-serif" font-size="21" fill="#203844">API starts the job</text>
+<text x="38" y="358" font-family="Arial,sans-serif" font-size="16" fill="#203844">The dev API checks the signed-in account and document owner, records the request ID in Postgres,</text>
+<text x="38" y="378" font-family="Arial,sans-serif" font-size="16" fill="#203844">and sends the job ID to SQS.</text>
+<path d="M492 401 v22 m-5 -6 l5 6 5 -6" fill="none" stroke="#203844" stroke-width="2"/>
+<rect x="20" y="429" width="944" height="100" rx="12" fill="#edf4fc" stroke="#203844"/>
+<text x="38" y="459" font-family="Arial,sans-serif" font-size="21" fill="#203844">Worker reads PDF and profile</text>
+<text x="38" y="488" font-family="Arial,sans-serif" font-size="16" fill="#203844">The ingestion Lambda claims the job, reads both objects from R2, and extracts numbered pages.</text>
+<text x="38" y="508" font-family="Arial,sans-serif" font-size="16" fill="#203844">A PDF without selectable text fails extraction.</text>
+<path d="M492 531 v22 m-5 -6 l5 6 5 -6" fill="none" stroke="#203844" stroke-width="2"/>
+<rect x="20" y="559" width="944" height="100" rx="12" fill="#f2ebff" stroke="#203844"/>
+<text x="38" y="589" font-family="Arial,sans-serif" font-size="21" fill="#203844">Private Pi Lambda proposes additions</text>
+<text x="38" y="618" font-family="Arial,sans-serif" font-size="16" fill="#203844">The worker invokes Pi with the current Markdown, base revision and page text. Pi returns cited bullets.</text>
+<text x="38" y="638" font-family="Arial,sans-serif" font-size="16" fill="#203844">A smaller model can supply a progress label while the proposal is generated.</text>
+<path d="M492 661 v22 m-5 -6 l5 6 5 -6" fill="none" stroke="#203844" stroke-width="2"/>
+<rect x="20" y="689" width="944" height="100" rx="12" fill="#d8f4ea" stroke="#203844"/>
+<text x="38" y="719" font-family="Arial,sans-serif" font-size="21" fill="#203844">Worker publishes the revision</text>
+<text x="38" y="748" font-family="Arial,sans-serif" font-size="16" fill="#203844">Check source citations, write the new Markdown to R2, then commit the revision pointer and job result</text>
+<text x="38" y="768" font-family="Arial,sans-serif" font-size="16" fill="#203844">in Postgres after checking the lease and base. Redelivery skips a completed job.</text>
+<path d="M492 791 v22 m-5 -6 l5 6 5 -6" fill="none" stroke="#203844" stroke-width="2"/>
+<rect x="20" y="819" width="944" height="82" rx="12" fill="#dfedff" stroke="#203844"/>
+<text x="38" y="849" font-family="Arial,sans-serif" font-size="21" fill="#203844">Profile renders user.md</text>
+<text x="38" y="878" font-family="Arial,sans-serif" font-size="16" fill="#203844">The extension polls for progress. Profile reads the current revision through GET /profile/notes.</text>
+</svg>

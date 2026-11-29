@@ -25,7 +25,7 @@ flowchart TD
 
 ## 2. Create and update profile notes
 
-See the [Milestone 2 draft](milestone-2-spec.md) for the Pi ingestion, update, and Fill Service contracts and the [schema proposal](profile-revision-schema.md) for review before the migration.
+Dev currently publishes onboarding v1 and adds cited notes from one selectable-text PDF at a time. The [design diagrams](v1-design.md#current-pdf-ingestion-in-dev) show this path and the proposed multi-document flow. The [contracts](milestone-2-spec.md) and [revision rules](profile-revision-schema.md) describe current behavior and later milestones.
 
 - Use a Pi skill to turn source material into a readable `user.md` with source references. Give each run only its own inputs and approved document-reading tools. Keep source files and notes in private R2.
 - Publish the first `user.md` when the user saves onboarding, including when they skip uploads.

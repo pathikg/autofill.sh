@@ -1,6 +1,6 @@
 # Working on autofill.sh
 
-This is the V1 Chrome extension and AWS backend. Start changes in the feature that owns the behavior. Keep the extension, the two Lambda entrypoints, and the shared API schemas independently buildable.
+This is the V1 Chrome extension and AWS backend. Start changes in the feature that owns the behavior. Keep the extension, the API, worker, and Pi Lambda entrypoints, and the shared API schemas independently buildable.
 
 ## Where changes go
 
@@ -28,9 +28,11 @@ This is the V1 Chrome extension and AWS backend. Start changes in the feature th
 
 - Run `npm ci` and `npm run check` from the repository root. The check runs formatting and lint checks, source import rules, type checking, and builds.
 - When implementing behavior, use a focused failing test first where there is a clear local test path. Keep tests beside the behavior with matching names such as `start-ingestion.test.ts`. Use realistic inputs and pin down externally visible results, including retry and deadline behavior.
-- Build from the workspace root. The API and worker deploy from their own bundled artifacts.
+- Build from the workspace root. Each Lambda deploys from its own bundle.
 
 ## Pull requests and deployment
+
+Run the repository’s [PR documentation skill](.agents/skills/pr-docs/SKILL.md) on every PR and again when its scope changes.
 
 Before opening or updating a PR, review the diff against its base. Remove unrelated changes and explain the behavior and how you verified it. Use the P Stack `unslop` skill for the PR description when available.
 
