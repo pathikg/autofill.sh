@@ -111,6 +111,7 @@ test("a retried dispatch uses the same job and redelivery keeps one fixture resu
   const handle =
     api.createApiHandler?.({
       authenticate: async (token) => token,
+      ingestionUserId: alice,
       jobs,
       dispatch: async () => {
         if (++deliveries === 1) throw new Error("Queue unavailable");
@@ -133,4 +134,38 @@ test("a retried dispatch uses the same job and redelivery keeps one fixture resu
   const result = await handle(event("GET", `/ingestion-jobs/${jobId}`));
   assert.equal(JSON.parse(result.body).status, "complete");
   assert.equal(JSON.parse(result.body).result.kind, "fixture");
+});
+
+test("only the configured signed-in account can start ingestion", async () => {
+  for (const ingestionUserId of [alice, undefined]) {
+    let writes = 0;
+    const handle = api.createApiHandler({
+      authenticate: async () => bob,
+      ingestionUserId,
+      jobs: {
+        create: async () => {
+          writes++;
+        },
+      },
+      dispatch: async () => {
+        writes++;
+      },
+    });
+    for (const operation of [undefined, "add_source"]) {
+      const response = await handle(
+        event(
+          "POST",
+          "/ingestion-jobs",
+          {
+            documentId,
+            idempotencyKey: documentId,
+            operation,
+          },
+          bob,
+        ),
+      );
+      assert.equal(response.statusCode, 403);
+      assert.equal(writes, 0);
+    }
+  }
 });

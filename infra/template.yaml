@@ -3,6 +3,10 @@ Transform: AWS::Serverless-2016-10-31
 Description: autofill.sh milestone 1
 
 Parameters:
+  IngestionUserId:
+    Type: String
+    NoEcho: true
+    AllowedPattern: "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
   PiModelApiKey:
     Type: String
     NoEcho: true
@@ -44,6 +48,7 @@ Resources:
       Timeout: 20
       Environment:
         Variables:
+          INGESTION_USER_ID: !Ref IngestionUserId
           SUPABASE_URL: !Ref SupabaseUrl
           DATABASE_URL: !Ref ApiDatabaseUrl
           R2_ENDPOINT: !Ref R2Endpoint

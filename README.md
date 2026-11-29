@@ -38,6 +38,8 @@ The SAM template deploys the API, the ingestion worker, and the SQS queues. The 
 
 After the one-time setup below, each push to main first runs the repository checks and Postgres tests. The deployment job packages the checked API, ingestion, and Pi Lambda bundles, updates the existing dev CloudFormation stack, then checks API health and verifies that the profile route requires sign-in. Updates reuse the stack's current parameters. GitHub obtains a short-lived AWS session through OIDC.
 
+Dev ingestion is limited to the Supabase user ID stored in the GitHub Actions secret `DEV_INGESTION_USER_ID`. Set it to the UUID of the approved Google-linked account before deploying. The API checks the verified token's subject before creating or dispatching a job. Changing this secret takes effect on the next dev deployment.
+
 ### One-time setup after review
 
 Apply any pending Supabase migrations to dev before enabling deployments, including the ingestion progress column required by the Pi worker. Schema migrations, extension distribution, and R2 bucket administration are separate from this AWS workflow.
