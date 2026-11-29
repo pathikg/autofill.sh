@@ -3,115 +3,21 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Welcome · autofill.sh</title>
+    <title>Get started · autofill.sh</title>
   </head>
   <body>
-    <header class="mast">
-      <a class="wordmark" href="#top"
-        ><span class="mark" aria-hidden="true">✓</span>autofill.sh</a
-      >
-    </header>
-    <main id="top">
-      <section class="hero">
-        <div class="hero-text">
-          <h1>Your details,<br /><em>in one place.</em></h1>
-          <p>
-            Turn your documents into a personal profile you can read, with a
-            source for every detail.
-          </p>
-          <div class="actions">
-            <button type="button" id="sign-in" disabled>
-              Continue with Google <span aria-hidden="true">↗</span></button
-            ><button type="button" id="open-workspace" hidden>
-              Open workspace <span aria-hidden="true">↗</span></button
-            ><button type="button" id="sign-out" class="quiet" hidden>
-              Sign out
-            </button>
-          </div>
-          <small id="feedback" role="status"></small>
-        </div>
-        <div class="demo" id="profile-example">
-          <img class="profile-mascot" src="/assets/bulldog.webp" alt="" />
-          <div class="demo-bar">
-            <span><i></i> Profile preview</span><small>SAMPLE</small>
-          </div>
-          <div class="tabs">
-            <button type="button" id="notes-tab" aria-pressed="true">
-              Profile</button
-            ><button type="button" id="source-tab" aria-pressed="false">
-              Source
-            </button>
-          </div>
-          <div class="sheet">
-            <small id="sheet-meta">user.md / v2</small>
-            <h2 id="sheet-title">Diego</h2>
-            <p id="sheet-body">
-              Diego is the bulldog who tests every dog bed at Nap Works. He signs off by falling asleep.
-            </p>
-            <div class="citation" id="sheet-source">↳ Diego’s résumé.pdf · page 1</div>
-          </div>
-        </div>
-      </section>
-      <section id="quick-demo" aria-labelledby="demo-title">
-        <div class="demo-intro">
-          <h2 id="demo-title">One profile.<br /><em>Many fields.</em></h2>
-          <p>Follow Diego’s details into a conference registration.</p>
-          <div class="source-pass">
-            <div class="pass-name"><img class="dog-avatar" src="/assets/bulldog.webp" alt="" /><div><strong>Diego</strong><small>Sample bulldog profile</small></div></div>
-            <div class="source-groups"><span>Contact</span><span>Work</span><span>Address</span><span>Event</span></div>
-          </div>
-        </div>
-        <div class="sample-site">
-          <div class="site-address"><i aria-hidden="true"></i> barkclub.example / register</div>
-          <div class="sample-content">
-            <div class="demo-heading"><h3>Good Dog Meetup</h3><button type="button" id="quick-fill">Quick fill</button></div>
-            <fieldset><legend>Contact</legend><label>Name<input readonly tabindex="-1" data-sample="Diego" /></label><label>Breed<input readonly tabindex="-1" data-sample="Bulldog" /></label><label>Email<input readonly tabindex="-1" data-sample="diego@example.com" /></label></fieldset>
-            <fieldset><legend>Work</legend><label>Job title<input readonly tabindex="-1" data-sample="Bed tester" /></label><label>Company<input readonly tabindex="-1" data-sample="Nap Works" /></label><label>Team<input readonly tabindex="-1" data-sample="Quality control" /></label></fieldset>
-            <fieldset><legend>Address</legend><label>City<input readonly tabindex="-1" data-sample="Sofa Springs" /></label><label>County<input readonly tabindex="-1" data-sample="Wag County" /></label><label>Country<input readonly tabindex="-1" data-sample="United Countys" /></label></fieldset>
-            <fieldset><legend>Event</legend><label>Pass type<input readonly tabindex="-1" data-sample="Good dog pass" /></label><label>Session track<input readonly tabindex="-1" data-sample="Advanced napping" /></label><label>Dietary preference<input readonly tabindex="-1" data-sample="Crunchy treats" /></label></fieldset>
-            <div class="fill-meter" aria-hidden="true"><i></i></div>
-            <span id="fill-status" role="status"></span>
-          </div>
-        </div>
-      </section>
-      <section id="how" aria-labelledby="document-title">
-        <div class="document-sources">
-          <h2 id="document-title">Your documents,<br /><em>one profile.</em></h2>
-          <p>Follow each document as its details light up in Diego’s profile.</p>
-          <div class="source-stack">
-          <button type="button" data-document="lease" aria-controls="profile-map" aria-pressed="true"><span class="paper-icon" aria-hidden="true"></span><span>Doghouse lease<small>Home address</small></span></button>
-          <button type="button" data-document="certificate" aria-controls="profile-map" aria-pressed="false"><span class="paper-icon" aria-hidden="true"></span><span>Sniff school diploma<small>Education</small></span></button>
-          <button type="button" data-document="resume" aria-controls="profile-map" aria-pressed="false"><span class="paper-icon" aria-hidden="true"></span><span>Résumé<small>Work experience</small></span></button>
-          </div>
-        </div>
-        <section class="sample-site profile-window" aria-labelledby="sample-profile-title">
-          <div class="site-address"><i aria-hidden="true"></i> autofill.example / profile / diego</div>
-          <header class="profile-window-heading">
-            <h3 id="sample-profile-title">Diego’s profile</h3>
-            <small>3 source documents</small>
-          </header>
-          <div id="profile-map">
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <line data-source="lease" x1="50" y1="50" x2="18" y2="18" />
-              <line data-source="lease" x1="50" y1="50" x2="82" y2="18" />
-              <line data-source="certificate" x1="50" y1="50" x2="18" y2="50" />
-              <line data-source="certificate" x1="50" y1="50" x2="82" y2="50" />
-              <line data-source="resume" x1="50" y1="50" x2="18" y2="82" />
-              <line data-source="resume" x1="50" y1="50" x2="82" y2="82" />
-            </svg>
-            <div class="person-node"><img class="dog-avatar" src="/assets/bulldog.webp" alt="" /><strong>Diego</strong></div>
-            <div class="fact-node" data-source="lease"><small>City</small><strong>Sofa Springs</strong></div>
-            <div class="fact-node" data-source="lease"><small>County</small><strong>Wag County</strong></div>
-            <div class="fact-node" data-source="certificate"><small>Course</small><strong>Scent tracking</strong></div>
-            <div class="fact-node" data-source="certificate"><small>School</small><strong>Sniff Academy</strong></div>
-            <div class="fact-node" data-source="resume"><small>Role</small><strong>Bed tester</strong></div>
-            <div class="fact-node" data-source="resume"><small>Company</small><strong>Nap Works</strong></div>
-          </div>
-        </section>
-        <span id="document-summary" class="map-summary" role="status"></span>
+    <main>
+      <div class="meadow" aria-hidden="true"></div>
+      <section aria-labelledby="heading">
+        <strong>autofill.sh</strong>
+        <h1 id="heading">Save your details once.</h1>
+        <p id="description">Sign in to set up a profile you can reuse on web forms.</p>
+        <button type="button" id="sign-in" disabled>Continue with Google</button>
+        <button type="button" id="open-workspace" hidden>Open workspace</button>
+        <button type="button" id="sign-out" hidden>Sign out</button>
+        <small id="feedback" role="status"></small>
       </section>
     </main>
-    <footer><span>autofill.sh</span><a href="#top">Back to top ↑</a></footer>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

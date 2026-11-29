@@ -211,7 +211,8 @@ button:active:not(:disabled) {
   letter-spacing: 0;
 }
 .form-preview {
-  background: #1544ec url("/assets/meadow.webp") center 55% / cover;
+  background:
+    #1544ec url("../../../../packages/brand/meadow.webp") center 55% / cover;
   border: 0;
 }
 .preview-paper {

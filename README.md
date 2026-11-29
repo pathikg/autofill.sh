@@ -33,3 +33,7 @@ The SAM template deploys the API, the ingestion worker, and the SQS queues. The 
 5. Sign in, open the workspace, save or skip the optional basics, and choose **Upload sample PDF**. Reopen the workspace to check the upload status and see the sample result under **Saved info**. The worker writes a fixture result, and completed results are labeled as samples.
 
 [AGENTS.md](AGENTS.md) maps responsibilities and records the code conventions.
+
+## Website and extension onboarding
+
+Run `npm run dev --workspace @autofill-sh/website` to preview the public landing page. Its install link opens the Chrome Web Store listing. The website builds to `apps/website/dist` and can be served by a static host. The extension opens its own welcome page after installation for Google sign-in and workspace access.

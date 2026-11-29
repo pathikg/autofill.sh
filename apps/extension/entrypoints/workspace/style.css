@@ -212,7 +212,7 @@ button {
   align-items: end;
   background:
     linear-gradient(90deg, #172e5c99, transparent),
-    url("/assets/meadow.webp") center 53% / cover;
+    url("../../../../packages/brand/meadow.webp") center 53% / cover;
 }
 h1,
 h2 {
