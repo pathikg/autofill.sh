@@ -15,18 +15,18 @@ function preview(isSource: boolean) {
   for (const [id, value] of Object.entries(
     isSource
       ? {
-          "sheet-meta": "Résumé.pdf / page 1",
+          "sheet-meta": "Biscuit’s résumé.pdf / page 1",
           "sheet-title": "Experience",
           "sheet-body":
-            "Avery Morgan · Product Designer. Designed accessible digital services for local government.",
+            "Bed tester, Nap Works. Tested 42 dog beds. Rejected one for squeaking when I rolled over.",
           "sheet-source": "Source document",
         }
       : {
           "sheet-meta": "user.md / v2",
-          "sheet-title": "Avery Morgan",
+          "sheet-title": "Biscuit Crumb",
           "sheet-body":
-            "Product designer with experience designing accessible public services.",
-          "sheet-source": "↳ Résumé.pdf · page 1",
+            "Biscuit is the bulldog who tests every dog bed at Nap Works. He signs off by falling asleep.",
+          "sheet-source": "↳ Biscuit’s résumé.pdf · page 1",
         },
   )) {
     const node = document.getElementById(id);

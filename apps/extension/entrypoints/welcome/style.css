@@ -307,17 +307,10 @@ footer span {
   align-items: center;
   gap: 12px;
 }
-.pass-name > span {
-  display: grid;
-  place-items: center;
+.pass-name .dog-avatar {
   width: 43px;
   height: 43px;
-  border-radius: 50%;
-  background: #e3eade;
-  color: #173a3c;
-  font:
-    italic 22px Georgia,
-    serif;
+  object-fit: contain;
 }
 .pass-name small {
   display: block;
@@ -620,16 +613,10 @@ footer span {
   border-radius: 10px;
   padding: 6px;
 }
-.person-node span {
+.person-node .dog-avatar {
   width: 48px;
   height: 48px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: #e1ebdd;
-  font:
-    italic 24px Georgia,
-    serif;
+  object-fit: contain;
 }
 .fact-node {
   width: fit-content;
