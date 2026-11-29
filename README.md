@@ -33,3 +33,30 @@ The SAM template deploys the API, the ingestion worker, and the SQS queues. The 
 5. Sign in, open the workspace, save or skip the optional basics, and choose **Upload sample PDF**. Reopen the workspace to check the upload status and see the sample result under **Saved info**. The worker writes a fixture result, and completed results are labeled as samples.
 
 [AGENTS.md](AGENTS.md) maps responsibilities and records the code conventions.
+
+## Continuous deployment to dev
+
+After the one-time setup below, each push to main first runs the repository checks and Postgres tests. The deployment job packages the checked API, ingestion, and Pi Lambda bundles, updates the existing dev CloudFormation stack, then checks the public health endpoint. Updates reuse the stack's current parameters. GitHub obtains a short-lived AWS session through OIDC.
+
+### One-time setup after review
+
+Apply any pending Supabase migrations to dev before enabling deployments, including the ingestion progress column required by the Pi worker. Schema migrations, extension distribution, and R2 bucket administration are separate from this AWS workflow.
+
+The bootstrap template targets the existing personal AWS account in ap-south-1. It creates the GitHub OIDC provider and role. If that provider is introduced separately in the meantime, reuse the existing provider before creating the stack. From this repository, run:
+
+```sh
+export AWS_PROFILE=aws-personal AWS_REGION=ap-south-1
+test "$(aws sts get-caller-identity --query Account --output text)" = 140627073986 || exit 1
+resource_id() {
+  aws cloudformation describe-stack-resource --stack-name autofill-sh-dev \
+    --logical-resource-id "$1" --query StackResourceDetail.PhysicalResourceId --output text
+}
+aws cloudformation deploy --stack-name autofill-github-dev-access \
+  --template-file infra/github-dev-deploy.yaml --capabilities CAPABILITY_IAM \
+  --parameter-overrides ApiId="$(resource_id UploadApi)" QueueMappingId="$(resource_id IngestionFunctionQueue)"
+role=$(aws cloudformation describe-stacks --stack-name autofill-github-dev-access \
+  --query "Stacks[0].Outputs[?OutputKey=='DeployRoleArn'].OutputValue | [0]" --output text)
+gh variable set DEV_DEPLOY_ROLE_ARN --repo pathikg/autofill.sh --body "$role"
+```
+
+Enable the variable before merging the workflow to deploy on that merge. If enabled later, the next main push deploys. To retry a failed deployment, rerun the main workflow in Actions. To pause future deployments, remove the variable. Keep schema changes compatible with the currently deployed Lambdas during rollout.
