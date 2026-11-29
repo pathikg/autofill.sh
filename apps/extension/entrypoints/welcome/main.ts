@@ -44,14 +44,22 @@ const sources = document.querySelectorAll<HTMLElement>(".source-groups span");
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function playQuickFill(stage: HTMLElement) {
+let sequence = 0;
+
+async function playQuickFill(stage: HTMLElement, run: number) {
   const fields = stage.querySelectorAll<HTMLInputElement>("input");
   const status = stage.querySelector<HTMLElement>("#fill-status");
+  stage.style.setProperty("--progress", "0");
+  for (const field of fields) {
+    field.value = "";
+    field.classList.remove("filled");
+  }
+  for (const source of sources) source.classList.remove("active", "sent");
+  if (status) status.textContent = "";
   let filled = 0;
   for (const [index, group] of groups.entries()) {
     const source = sources.item(index);
     source.classList.add("active");
-    group.classList.add("receiving");
     if (!reduced.matches) {
       const origin = source.getBoundingClientRect();
       const dest = group.getBoundingClientRect();
@@ -79,28 +87,49 @@ async function playQuickFill(stage: HTMLElement) {
       );
       await flight.finished;
       chip.remove();
+      if (run !== sequence) return;
     }
     for (const field of group.querySelectorAll("input")) {
       field.value = field.dataset.sample ?? "";
       field.classList.add("filled");
       stage.style.setProperty("--progress", String(++filled / fields.length));
       if (!reduced.matches) await wait(100);
+      if (run !== sequence) return;
     }
-    group.classList.remove("receiving");
     source.classList.remove("active");
     source.classList.add("sent");
   }
   if (status) status.textContent = `${filled} fields filled.`;
 }
 if (stage) {
+  const scene = stage;
+  let inView = false;
+  let nextRun: number | undefined;
+  function stop() {
+    sequence++;
+    window.clearTimeout(nextRun);
+    scene.querySelector(".flying-chip")?.remove();
+  }
+  async function start() {
+    stop();
+    const run = sequence;
+    await playQuickFill(scene, run);
+    if (run === sequence && inView && !document.hidden && !reduced.matches)
+      nextRun = window.setTimeout(start, 3500);
+  }
+  function sync() {
+    if (inView && !document.hidden) void start();
+    else stop();
+  }
   const observer = new IntersectionObserver(
-    (entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        observer.disconnect();
-        void playQuickFill(stage);
-      }
+    ([entry]) => {
+      inView = (entry?.intersectionRatio ?? 0) >= 0.25;
+      sync();
     },
     { threshold: 0.25 },
   );
-  observer.observe(stage.querySelector(".sample-site") ?? stage);
+  observer.observe(scene.querySelector(".sample-site") ?? scene);
+  document.addEventListener("visibilitychange", sync);
+  reduced.addEventListener("change", sync);
+  getTab("quick-fill").addEventListener("click", start);
 }

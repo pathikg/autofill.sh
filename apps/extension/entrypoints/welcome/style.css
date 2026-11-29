@@ -417,6 +417,7 @@ footer span {
   letter-spacing: -0.04em;
 }
 #quick-fill {
+  border: 0;
   flex: none;
   border-radius: 16px;
   background: #183b98;
