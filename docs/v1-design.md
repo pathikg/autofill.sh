@@ -10,15 +10,15 @@ The extension helps users build an editable profile and reuse it on web forms. T
 
 ## Services
 
-| Component                           | Responsibility                                                                                                                                              |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Chrome extension                    | Google sign-in, onboarding, upload status, and Profile. Quick Fill and sidebar chat are planned.           |
-| API Gateway and orchestrator Lambda | One public API. Verifies the Supabase session and ownership, signs uploads, dispatches jobs, answers status requests, and serves the current profile. |
-| Private Pi Lambda                   | Accepts numbered PDF text and current notes from the worker. Streams a progress label and a cited proposal. Only this function receives the model key.      |
-| SQS and ingestion Lambda            | Delivers job IDs. The worker loads the owned source and current revision, records progress, and publishes Markdown.                                         |
-| Supabase Auth and Postgres          | Sign-in and durable storage for document metadata and job state. Tracks published Markdown revisions and each profile’s current revision.                                                 |
-| Cloudflare R2                       | Private storage for original files and published `user.md` revisions.                                                                                     |
-| Planned Fill Service                        | Uses a separate model call to match selected fields against the signed-in user's Markdown.                                                                  |
+| Component                           | Responsibility                                                                                                                                         |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Chrome extension                    | Google sign-in, onboarding, upload status, and Profile. Quick Fill and sidebar chat are planned.                                                       |
+| API Gateway and orchestrator Lambda | One public API. Verifies the Supabase session and ownership, signs uploads, dispatches jobs, answers status requests, and serves the current profile.  |
+| Private Pi Lambda                   | Accepts numbered PDF text and current notes from the worker. Streams a progress label and a cited proposal. Only this function receives the model key. |
+| SQS and ingestion Lambda            | Delivers job IDs. The worker loads the owned source and current revision, records progress, and publishes Markdown.                                    |
+| Supabase Auth and Postgres          | Sign-in and durable storage for document metadata and job state. Tracks published Markdown revisions and each profile’s current revision.              |
+| Cloudflare R2                       | Private storage for original files and published `user.md` revisions.                                                                                  |
+| Planned Fill Service                | Uses a separate model call to match selected fields against the signed-in user's Markdown.                                                             |
 
 ## Upload and extraction
 
