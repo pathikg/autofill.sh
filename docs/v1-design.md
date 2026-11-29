@@ -4,9 +4,11 @@ The extension helps users build an editable profile and reuse it on web forms. T
 
 ## Current PDF ingestion in dev
 
-![Deployed PDF ingestion, from onboarding to the Profile tab](architecture/current-ingestion.svg)
+The original Shared Pi service drawing from Obsidian shows two uses for Pi. PDF ingestion runs in dev today. The chat correction and clarification paths are planned. In both paths, the backend owns publication of `user.md`.
 
-[Edit the current diagram](architecture/current-ingestion.excalidraw)
+![Shared Pi service for PDF ingestion and planned chat corrections](architecture/current-ingestion.svg)
+
+[Open the editable Shared Pi service diagram](architecture/current-ingestion.excalidraw)
 
 ## Services
 

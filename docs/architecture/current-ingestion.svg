@@ -1,34 +1,126 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="984" height="931" viewBox="0 0 984 931" role="img" aria-labelledby="title"><title id="title">Current PDF ingestion in dev</title><rect width="100%" height="100%" fill="white"/>
-<text x="20" y="42" font-family="Arial,sans-serif" font-size="30" fill="#203844">Current PDF ingestion in dev</text>
-<rect x="20" y="75" width="944" height="82" rx="12" fill="#d8f4ea" stroke="#203844"/>
-<text x="38" y="105" font-family="Arial,sans-serif" font-size="21" fill="#203844">Onboarding publishes v1</text>
-<text x="38" y="134" font-family="Arial,sans-serif" font-size="16" fill="#203844">Saving basics, even with uploads skipped, creates the initial private user.md.</text>
-<path d="M492 159 v22 m-5 -6 l5 6 5 -6" fill="none" stroke="#203844" stroke-width="2"/>
-<rect x="20" y="187" width="944" height="82" rx="12" fill="#dfedff" stroke="#203844"/>
-<text x="38" y="217" font-family="Arial,sans-serif" font-size="21" fill="#203844">Extension uploads one PDF</text>
-<text x="38" y="246" font-family="Arial,sans-serif" font-size="16" fill="#203844">The API signs a create-only URL. The extension uploads to R2 and asks the API to verify the file.</text>
-<path d="M492 271 v22 m-5 -6 l5 6 5 -6" fill="none" stroke="#203844" stroke-width="2"/>
-<rect x="20" y="299" width="944" height="100" rx="12" fill="#dfedff" stroke="#203844"/>
-<text x="38" y="329" font-family="Arial,sans-serif" font-size="21" fill="#203844">API starts the job</text>
-<text x="38" y="358" font-family="Arial,sans-serif" font-size="16" fill="#203844">The dev API checks the signed-in account and document owner, records the request ID in Postgres,</text>
-<text x="38" y="378" font-family="Arial,sans-serif" font-size="16" fill="#203844">and sends the job ID to SQS.</text>
-<path d="M492 401 v22 m-5 -6 l5 6 5 -6" fill="none" stroke="#203844" stroke-width="2"/>
-<rect x="20" y="429" width="944" height="100" rx="12" fill="#edf4fc" stroke="#203844"/>
-<text x="38" y="459" font-family="Arial,sans-serif" font-size="21" fill="#203844">Worker reads PDF and profile</text>
-<text x="38" y="488" font-family="Arial,sans-serif" font-size="16" fill="#203844">The ingestion Lambda claims the job, reads both objects from R2, and extracts numbered pages.</text>
-<text x="38" y="508" font-family="Arial,sans-serif" font-size="16" fill="#203844">A PDF without selectable text fails extraction.</text>
-<path d="M492 531 v22 m-5 -6 l5 6 5 -6" fill="none" stroke="#203844" stroke-width="2"/>
-<rect x="20" y="559" width="944" height="100" rx="12" fill="#f2ebff" stroke="#203844"/>
-<text x="38" y="589" font-family="Arial,sans-serif" font-size="21" fill="#203844">Private Pi Lambda proposes additions</text>
-<text x="38" y="618" font-family="Arial,sans-serif" font-size="16" fill="#203844">The worker invokes Pi with the current Markdown, base revision and page text. Pi returns cited bullets.</text>
-<text x="38" y="638" font-family="Arial,sans-serif" font-size="16" fill="#203844">A smaller model can supply a progress label while the proposal is generated.</text>
-<path d="M492 661 v22 m-5 -6 l5 6 5 -6" fill="none" stroke="#203844" stroke-width="2"/>
-<rect x="20" y="689" width="944" height="100" rx="12" fill="#d8f4ea" stroke="#203844"/>
-<text x="38" y="719" font-family="Arial,sans-serif" font-size="21" fill="#203844">Worker publishes the revision</text>
-<text x="38" y="748" font-family="Arial,sans-serif" font-size="16" fill="#203844">Check source citations, write the new Markdown to R2, then commit the revision pointer and job result</text>
-<text x="38" y="768" font-family="Arial,sans-serif" font-size="16" fill="#203844">in Postgres after checking the lease and base. Redelivery skips a completed job.</text>
-<path d="M492 791 v22 m-5 -6 l5 6 5 -6" fill="none" stroke="#203844" stroke-width="2"/>
-<rect x="20" y="819" width="944" height="82" rx="12" fill="#dfedff" stroke="#203844"/>
-<text x="38" y="849" font-family="Arial,sans-serif" font-size="21" fill="#203844">Profile renders user.md</text>
-<text x="38" y="878" font-family="Arial,sans-serif" font-size="16" fill="#203844">The extension polls for progress. Profile reads the current revision through GET /profile/notes.</text>
+<svg aria-labelledby="title" xmlns="http://www.w3.org/2000/svg" viewBox="1555 -10 1630 840" width="1630" height="840" role="img">
+  <title id="title">Proposed architecture · Shared Pi service</title>
+  <rect x="1555" y="-10" width="1630" height="840" fill="white" />
+  <text font-family="Helvetica, Arial, sans-serif" font-size="32" fill="#243b53">
+    <tspan x="1580" y="47.0">Proposed architecture · Shared Pi service</tspan>
+  </text>
+  <text font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#243b53">
+    <tspan x="1580" y="87.0">PDF ingestion and chat corrections share a private Pi Lambda. The backend owns profile publication.</tspan>
+  </text>
+  <rect stroke-width="2" x="1580" y="133" width="265" height="114" rx="28.5" fill="#e6f2f7" stroke="#243b53" />
+  <text font-family="Helvetica, Arial, sans-serif" font-size="22" fill="#243b53">
+    <tspan x="1596" y="167.0">Chrome extension</tspan>
+  </text>
+  <text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#243b53">
+    <tspan x="1596" y="196.0">Upload a PDF or send a chat</tspan>
+    <tspan x="1596" y="216.0">message. Poll for the result.</tspan>
+  </text>
+  <rect stroke-width="2" x="1945" y="133" width="260" height="114" rx="28.5" fill="#e6f2f7" stroke="#243b53" />
+  <text font-family="Helvetica, Arial, sans-serif" font-size="22" fill="#243b53">
+    <tspan x="1961" y="167.0">Public API</tspan>
+  </text>
+  <text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#243b53">
+    <tspan x="1961" y="196.0">Authenticate the user and</tspan>
+    <tspan x="1961" y="216.0">register the job.</tspan>
+  </text>
+  <rect stroke-width="2" x="2295" y="133" width="250" height="114" rx="28.5" fill="#e6f2f7" stroke="#243b53" />
+  <text font-family="Helvetica, Arial, sans-serif" font-size="22" fill="#243b53">
+    <tspan x="2311" y="167.0">Amazon SQS</tspan>
+  </text>
+  <text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#243b53">
+    <tspan x="2311" y="196.0">Deliver the job ID to the</tspan>
+    <tspan x="2311" y="216.0">worker Lambda.</tspan>
+  </text>
+  <polyline stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="1847,187 1942,187" fill="none" stroke="#243b53" />
+  <polyline stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="1930.13,181.699 1942,187 1930.13,192.301" fill="none" stroke="#243b53" />
+  <polyline stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="2207,187 2291,187" fill="none" stroke="#243b53" />
+  <polyline stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="2279.13,181.699 2291,187 2279.13,192.301" fill="none" stroke="#243b53" />
+  <polyline stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="2420,250 2420,325" fill="none" stroke="#243b53" />
+  <polyline stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="2425.3,313.13 2420,325 2414.7,313.13" fill="none" stroke="#243b53" />
+  <rect stroke-width="2" x="2290" y="330" width="320" height="125" rx="31.25" fill="#e6f2f7" stroke="#243b53" />
+  <text font-family="Helvetica, Arial, sans-serif" font-size="22" fill="#243b53">
+    <tspan x="2306" y="364.0">Worker Lambda</tspan>
+  </text>
+  <text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#243b53">
+    <tspan x="2306" y="393.0">Claim the job. Read owned inputs</tspan>
+    <tspan x="2306" y="413.0">and the current profile revision.</tspan>
+  </text>
+  <rect stroke-width="2" x="1580" y="330" width="320" height="125" rx="31.25" fill="#fcf3df" stroke="#243b53" />
+  <text font-family="Helvetica, Arial, sans-serif" font-size="22" fill="#243b53">
+    <tspan x="1596" y="364.0">Private Cloudflare R2</tspan>
+  </text>
+  <text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#243b53">
+    <tspan x="1596" y="393.0">Source PDF and versioned</tspan>
+    <tspan x="1596" y="413.0">user.md objects.</tspan>
+  </text>
+  <polyline stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="2288,382 1904,382" fill="none" stroke="#243b53" />
+  <polyline stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="1915.87,387.301 1904,382 1915.87,376.699" fill="none" stroke="#243b53" />
+  <text font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#243b53">
+    <tspan x="2004" y="369.0">Read source and notes</tspan>
+  </text>
+  <rect stroke-width="2" x="2760" y="330" width="390" height="125" rx="31.25" fill="#efeafd" stroke="#243b53" />
+  <text font-family="Helvetica, Arial, sans-serif" font-size="22" fill="#243b53">
+    <tspan x="2776" y="364.0">Private Pi Lambda</tspan>
+  </text>
+  <text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#243b53">
+    <tspan x="2776" y="393.0">PDF → propose cited additions</tspan>
+    <tspan x="2776" y="413.0">Chat → propose a targeted edit or ask</tspan>
+  </text>
+  <polyline stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="2613,361 2755,361" fill="none" stroke="#243b53" />
+  <polyline stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="2743.13,355.699 2755,361 2743.13,366.301" fill="none" stroke="#243b53" />
+  <text font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#243b53">
+    <tspan x="2624" y="344.0">Notes + input</tspan>
+  </text>
+  <polyline stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="2758,430 2614,430" fill="none" stroke="#243b53" />
+  <polyline stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="2625.87,435.301 2614,430 2625.87,424.699" fill="none" stroke="#243b53" />
+  <text font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#243b53">
+    <tspan x="2623" y="417.0">Proposal or ask</tspan>
+  </text>
+  <rect stroke-width="2" x="2266" y="580" width="390" height="130" rx="32" fill="#e4f4e9" stroke="#243b53" />
+  <text font-family="Helvetica, Arial, sans-serif" font-size="22" fill="#243b53">
+    <tspan x="2282" y="614.0">Profile publisher · backend</tspan>
+  </text>
+  <text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#243b53">
+    <tspan x="2282" y="643.0">Validate the proposal and its base revision.</tspan>
+    <tspan x="2282" y="663.0">Publish only while the worker owns the lease.</tspan>
+  </text>
+  <polyline stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="2450,458 2450,577" fill="none" stroke="#243b53" />
+  <polyline stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="2455.3,565.13 2450,577 2444.7,565.13" fill="none" stroke="#243b53" />
+  <text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#243b53">
+    <tspan x="2470" y="520.0">Validated edit or addition</tspan>
+  </text>
+  <rect stroke-width="2" x="1580" y="580" width="340" height="130" rx="32" fill="#fcf3df" stroke="#243b53" />
+  <text font-family="Helvetica, Arial, sans-serif" font-size="22" fill="#243b53">
+    <tspan x="1596" y="614.0">Private Cloudflare R2</tspan>
+  </text>
+  <text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#243b53">
+    <tspan x="1596" y="643.0">Write the complete next user.md</tspan>
+    <tspan x="1596" y="663.0">to a new, immutable object key.</tspan>
+  </text>
+  <polyline stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="2262,638 1923,638" fill="none" stroke="#243b53" />
+  <polyline stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="1934.87,643.301 1923,638 1934.87,632.699" fill="none" stroke="#243b53" />
+  <text font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#243b53">
+    <tspan x="2003" y="624.0">1. Write Markdown</tspan>
+  </text>
+  <rect stroke-width="2" x="2770" y="580" width="390" height="130" rx="32" fill="#fcf3df" stroke="#243b53" />
+  <text font-family="Helvetica, Arial, sans-serif" font-size="22" fill="#243b53">
+    <tspan x="2786" y="614.0">Supabase Postgres</tspan>
+  </text>
+  <text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#243b53">
+    <tspan x="2786" y="643.0">Record the revision, advance the current</tspan>
+    <tspan x="2786" y="663.0">pointer and complete the job atomically.</tspan>
+  </text>
+  <polyline stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="2659,642 2767,642" fill="none" stroke="#243b53" />
+  <polyline stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="2755.13,636.699 2767,642 2755.13,647.301" fill="none" stroke="#243b53" />
+  <text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#243b53">
+    <tspan x="2671" y="627.0">2. Commit</tspan>
+  </text>
+  <polyline stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="2590,458 2590,493 2960,493 2960,577" fill="none" stroke="#243b53" />
+  <polyline stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="2965.3,565.13 2960,577 2954.7,565.13" fill="none" stroke="#243b53" />
+  <text font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#243b53">
+    <tspan x="2664" y="519.0">Question → store for chat; no new revision</tspan>
+  </text>
+  <text font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#243b53">
+    <tspan x="1580" y="799.0">Replay a completed job → return its recorded revision. A stale proposal must be recomputed against the current notes.</tspan>
+  </text>
 </svg>
