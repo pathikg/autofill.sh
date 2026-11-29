@@ -135,8 +135,16 @@ p {
   border: 1px solid #ffffffb3;
   border-radius: 20px;
   box-shadow: 0 22px 60px #102b4933;
-  overflow: hidden;
+  position: relative;
   transform: rotate(1.4deg);
+}
+.profile-mascot {
+  position: absolute;
+  width: clamp(106px, 10vw, 142px);
+  height: auto;
+  right: 12%;
+  bottom: calc(100% - 9px);
+  pointer-events: none;
 }
 .demo-bar {
   display: flex;
@@ -230,6 +238,7 @@ footer span {
     margin: 16px 0;
   }
   .demo {
+    margin-top: 38px;
     max-width: 450px;
     transform: none;
   }
