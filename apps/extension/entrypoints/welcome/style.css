@@ -358,3 +358,64 @@ footer span {
     padding: 36px 22px;
   }
 }
+
+#quick-fill {
+  position: relative;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .demo-click::after {
+    content: "";
+    position: absolute;
+    left: 76%;
+    top: 64%;
+    width: 21px;
+    height: 26px;
+    pointer-events: none;
+    background: #182744;
+    clip-path: polygon(
+      0 0,
+      94% 52%,
+      55% 59%,
+      71% 92%,
+      52% 100%,
+      37% 65%,
+      8% 89%
+    );
+    animation: demo-pointer 850ms ease-in-out both;
+  }
+  #quick-fill.demo-click {
+    animation: demo-press 850ms ease-out both;
+  }
+  .sample-content input.writing {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px #1544ec22;
+  }
+  @keyframes demo-pointer {
+    from {
+      opacity: 0;
+      transform: translate(76px, -64px);
+    }
+    18% {
+      opacity: 1;
+    }
+    65%,
+    86% {
+      opacity: 1;
+      transform: translate(0, 0);
+    }
+    to {
+      opacity: 0;
+      transform: translate(2px, 2px);
+    }
+  }
+  @keyframes demo-press {
+    0%,
+    60%,
+    100% {
+      transform: scale(1);
+    }
+    75% {
+      transform: scale(0.95);
+    }
+  }
+}
