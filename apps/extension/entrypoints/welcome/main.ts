@@ -48,7 +48,6 @@ async function playQuickFill(stage: HTMLElement) {
   const fields = stage.querySelectorAll<HTMLInputElement>("input");
   const status = stage.querySelector<HTMLElement>("#fill-status");
   let filled = 0;
-  stage.classList.add("playing");
   for (const [index, group] of groups.entries()) {
     const source = sources.item(index);
     source.classList.add("active");
@@ -92,7 +91,6 @@ async function playQuickFill(stage: HTMLElement) {
     source.classList.add("sent");
   }
   if (status) status.textContent = `${filled} fields filled.`;
-  stage.classList.remove("playing");
 }
 if (stage) {
   const observer = new IntersectionObserver(

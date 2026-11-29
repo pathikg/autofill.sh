@@ -282,69 +282,41 @@ footer span {
 }
 
 #quick-demo {
-  --mint: #b9f3cb;
+  --sage: #dae9df;
   display: grid;
   grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.3fr);
   align-items: center;
   gap: 5vw;
   padding: clamp(38px, 6vw, 94px) 7vw;
-  background:
-    radial-gradient(ellipse at 85% 85%, #344d94, transparent 60%),
-    linear-gradient(145deg, #101d36, #203c69 55%, #26305d);
-  color: #fff;
+  background: #f6f5ef;
+  color: #202b31;
   position: relative;
   overflow: hidden;
   isolation: isolate;
 }
-#quick-demo::before,
-#quick-demo::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  z-index: -1;
-}
-#quick-demo::before {
-  inset: -12%;
-  opacity: 0.45;
-  background-image: radial-gradient(#8bafd1 1px, transparent 1px);
-  background-size: 20px 20px;
-}
-#quick-demo::after {
-  left: -24%;
-  bottom: -72%;
-  width: 105%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  transform: rotate(-22deg) scaleY(0.55);
-  background: repeating-radial-gradient(
-    ellipse,
-    transparent 0 19px,
-    #93eab547 20px,
-    transparent 22px 33px
-  );
-}
 .demo-intro h2 {
-  font-size: clamp(44px, 5.5vw, 90px);
-  line-height: 0.98;
+  font:
+    500 clamp(40px, 4.6vw, 72px) / 1.03 "Playfair Display",
+    Georgia,
+    serif;
   letter-spacing: -0.055em;
   margin: 0;
 }
 .demo-intro h2 em {
-  color: var(--mint);
+  color: #416856;
 }
 .demo-intro p {
   max-width: 33ch;
-  color: #d3e1f0;
+  color: #54605a;
   margin: 20px 0 26px;
 }
 .source-pass {
   width: fit-content;
   max-width: 100%;
   padding: 18px;
-  background: #172a46;
-  border: 1px solid #728ba2;
+  background: #fbfaf6;
+  border: 1px solid #d4d9d2;
   border-radius: 16px;
-  box-shadow: 0 12px 36px #05102155;
 }
 .pass-name {
   display: flex;
@@ -357,7 +329,7 @@ footer span {
   width: 43px;
   height: 43px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #e7efa3, #9fe9dc);
+  background: #e3eade;
   color: #173a3c;
   font:
     italic 22px Georgia,
@@ -365,7 +337,7 @@ footer span {
 }
 .pass-name small {
   display: block;
-  color: #bdcde0;
+  color: #57615b;
   font-size: 12px;
 }
 .source-groups {
@@ -379,39 +351,38 @@ footer span {
   border-radius: 20px;
   padding: 4px 9px;
   font-size: 12px;
-  border: 1px solid #638099;
-  background: #263b57;
-  color: #dae7f4;
+  border: 1px solid #dbded6;
+  background: #f5f5ef;
+  color: #4c5851;
 }
 .source-groups .active,
 .flying-chip {
-  background: var(--mint);
+  background: var(--sage);
   color: #163737;
-  border-color: var(--mint);
+  border-color: #416856;
 }
 .source-groups .sent {
-  color: var(--mint);
-  border-color: #779e90;
+  color: #416856;
+  border-color: #c3d4c8;
 }
 .flying-chip {
   position: absolute;
   z-index: 4;
   pointer-events: none;
-  box-shadow: 0 0 15px #b9f3cb55;
 }
 .sample-site {
-  border: 1px solid #bbc9d8;
+  border: 1px solid #d3d8d3;
   border-radius: 17px;
   background: #fff;
   color: #172437;
   overflow: hidden;
-  box-shadow: 0 20px 60px #06122966;
+  box-shadow: 0 8px 24px #22342609;
 }
 .site-address {
   display: flex;
   align-items: center;
   gap: 20px;
-  background: #eef1f5;
+  background: #f4f5f2;
   padding: 11px 18px;
   font:
     11px "JetBrains Mono",
@@ -486,8 +457,8 @@ footer span {
   background: #f8fafb;
 }
 .sample-content .filled {
-  background: #eff8f1;
-  border-color: #abd4b4;
+  background: #f9fbf8;
+  border-color: #cbdacf;
 }
 .fill-meter {
   margin-top: 17px;
@@ -511,40 +482,16 @@ footer span {
   margin-top: 4px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  #quick-demo.playing::before {
-    animation: quick-grid 4s linear both;
-  }
-  #quick-demo.playing::after {
-    animation: quick-orbit 4s ease-in-out both;
-  }
-  .playing #quick-fill {
-    animation: quick-signal 0.85s ease-in-out 3 alternate;
-  }
   .filled {
     animation: quick-arrival 0.4s ease-out;
   }
   .fill-meter i {
     transition: transform 0.15s;
   }
-  @keyframes quick-grid {
-    to {
-      transform: translate(20px, -20px);
-    }
-  }
-  @keyframes quick-orbit {
-    to {
-      transform: rotate(-12deg) scaleY(0.62);
-    }
-  }
-  @keyframes quick-signal {
-    to {
-      box-shadow: 0 0 0 6px #3050cd22;
-    }
-  }
   @keyframes quick-arrival {
     from {
       transform: translateY(3px);
-      box-shadow: 0 0 0 3px #a4deb7;
+      box-shadow: 0 0 0 2px #d1e2d4;
     }
   }
 }
