@@ -84,22 +84,29 @@
           <button type="button" data-document="resume" aria-controls="profile-map" aria-pressed="false"><span class="paper-icon" aria-hidden="true"></span><span>Résumé<small>Work experience</small></span></button>
           </div>
         </div>
-        <section id="profile-map" aria-label="Avery Morgan’s sample profile">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <line data-source="lease" x1="50" y1="50" x2="18" y2="18" />
-            <line data-source="lease" x1="50" y1="50" x2="82" y2="18" />
-            <line data-source="certificate" x1="50" y1="50" x2="18" y2="50" />
-            <line data-source="certificate" x1="50" y1="50" x2="82" y2="50" />
-            <line data-source="resume" x1="50" y1="50" x2="18" y2="82" />
-            <line data-source="resume" x1="50" y1="50" x2="82" y2="82" />
-          </svg>
-          <div class="person-node"><span aria-hidden="true">AM</span><strong>Avery Morgan</strong></div>
-          <div class="fact-node" data-source="lease"><small>City</small><strong>Portland</strong></div>
-          <div class="fact-node" data-source="lease"><small>State</small><strong>Oregon</strong></div>
-          <div class="fact-node" data-source="certificate"><small>Course</small><strong>Service design</strong></div>
-          <div class="fact-node" data-source="certificate"><small>School</small><strong>Design Club</strong></div>
-          <div class="fact-node" data-source="resume"><small>Role</small><strong>Product designer</strong></div>
-          <div class="fact-node" data-source="resume"><small>Company</small><strong>Fern Studio</strong></div>
+        <section class="sample-site profile-window" aria-labelledby="sample-profile-title">
+          <div class="site-address"><i aria-hidden="true"></i> autofill.example / profile / avery</div>
+          <header class="profile-window-heading">
+            <h3 id="sample-profile-title">Avery’s profile</h3>
+            <small>3 source documents</small>
+          </header>
+          <div id="profile-map">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <line data-source="lease" x1="50" y1="50" x2="18" y2="18" />
+              <line data-source="lease" x1="50" y1="50" x2="82" y2="18" />
+              <line data-source="certificate" x1="50" y1="50" x2="18" y2="50" />
+              <line data-source="certificate" x1="50" y1="50" x2="82" y2="50" />
+              <line data-source="resume" x1="50" y1="50" x2="18" y2="82" />
+              <line data-source="resume" x1="50" y1="50" x2="82" y2="82" />
+            </svg>
+            <div class="person-node"><span aria-hidden="true">AM</span><strong>Avery Morgan</strong></div>
+            <div class="fact-node" data-source="lease"><small>City</small><strong>Portland</strong></div>
+            <div class="fact-node" data-source="lease"><small>State</small><strong>Oregon</strong></div>
+            <div class="fact-node" data-source="certificate"><small>Course</small><strong>Service design</strong></div>
+            <div class="fact-node" data-source="certificate"><small>School</small><strong>Design Club</strong></div>
+            <div class="fact-node" data-source="resume"><small>Role</small><strong>Product designer</strong></div>
+            <div class="fact-node" data-source="resume"><small>Company</small><strong>Fern Studio</strong></div>
+          </div>
         </section>
         <span id="document-summary" class="map-summary" role="status"></span>
       </section>

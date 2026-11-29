@@ -550,7 +550,29 @@ footer span {
     center / 12px 11px no-repeat,
     #fbfcfa;
 }
+.profile-window-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: clamp(16px, 2vw, 26px) clamp(16px, 2.2vw, 32px) 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.profile-window-heading h3 {
+  margin: 0;
+  font:
+    500 clamp(24px, 2.4vw, 40px) / 1.1 "Playfair Display",
+    Georgia,
+    serif;
+  letter-spacing: -0.04em;
+}
+.profile-window-heading small {
+  color: #53655b;
+}
 #profile-map {
+  background:
+    radial-gradient(ellipse at 12% 0%, #e5eef65e, transparent 60%),
+    linear-gradient(160deg, var(--surface) 30%, #ecf3eb);
   isolation: isolate;
   position: relative;
   display: grid;
@@ -585,7 +607,8 @@ footer span {
   text-align: center;
   font-size: 14px;
   color: #1d3c2a;
-  background: var(--paper);
+  background: var(--surface);
+  border-radius: 10px;
   padding: 6px;
 }
 .person-node span {
