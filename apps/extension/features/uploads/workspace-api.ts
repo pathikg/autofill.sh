@@ -6,6 +6,7 @@ import {
   onboardingProfile,
   onboardingPublished,
   onboardingSaveRequest,
+  publishedNotes,
   type UploadRequest,
   uploadRequest,
   uploadTicket,
@@ -16,6 +17,8 @@ import { v5 as uuidV5 } from "uuid";
 import { browser } from "wxt/browser";
 
 export function getWorkspaceRoute(message: unknown) {
+  if (message === "workspace:notes")
+    return { method: "GET", path: "/profile/notes" };
   if (message === "workspace:list")
     return { method: "GET", path: "/workspace" };
   if (
@@ -118,6 +121,9 @@ async function send(message: unknown): Promise<unknown> {
 }
 
 export const workspaceApi = {
+  async notes() {
+    return publishedNotes.parse(await send("workspace:notes"));
+  },
   async list() {
     return workspace.parse(await send("workspace:list"));
   },

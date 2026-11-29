@@ -116,6 +116,10 @@ export const onboardingPublished = z.object({
   version: z.literal(1),
 });
 
+export const publishedNotes = z
+  .object({ version: z.number().int().positive(), markdown: z.string() })
+  .nullable();
+
 export const workspace = z.object({
   profile: onboardingProfile.nullable(),
   uploads: z.array(

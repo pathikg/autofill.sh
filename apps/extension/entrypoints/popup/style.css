@@ -196,3 +196,25 @@ button:active:not(:disabled) {
     transition: none;
   }
 }
+:root {
+  --pine: #1544ec;
+  --ink: #192538;
+  --paper: #fafaf6;
+  --mint: #e5ebff;
+  --line: #cbd2e0;
+  --muted: #536075;
+}
+.welcome-link {
+  margin-left: auto;
+  color: #23438d;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+.form-preview {
+  background:
+    #1544ec url("../../../../packages/brand/meadow.webp") center 55% / cover;
+  border: 0;
+}
+.preview-paper {
+  box-shadow: 3px 5px 12px #132a5544;
+}
