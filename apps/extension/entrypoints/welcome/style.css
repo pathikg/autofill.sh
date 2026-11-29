@@ -249,7 +249,13 @@ footer span {
   --rule: #d8dcd6;
   --leaf: #416856;
   --selected: #eaf1e9;
-  background: var(--paper);
+  margin: clamp(12px, 2vw, 32px);
+  border: 3px solid transparent;
+  border-radius: clamp(14px, 2vw, 26px);
+  background:
+    linear-gradient(var(--paper), var(--paper)) padding-box,
+    linear-gradient(120deg, #f9faf850, #f9faf86b) border-box,
+    url("/assets/meadow.webp") center / cover border-box;
   color: #202b31;
 }
 #quick-demo {
@@ -494,7 +500,6 @@ footer span {
   align-items: center;
   gap: 6vw;
   padding: clamp(40px, 6vw, 90px) 7vw;
-  border-top: 1px solid #e0e1d9;
 }
 #document-title {
   font-size: clamp(38px, 4.5vw, 68px);
@@ -657,22 +662,6 @@ footer span {
   }
 }
 
-/* Crop the hero landscape to a quiet edge around each live illustration. */
-.sample-site,
-#profile-map {
-  border: 3px solid transparent;
-  background:
-    linear-gradient(var(--surface), var(--surface)) padding-box,
-    linear-gradient(120deg, #f9faf850, #f9faf86b) border-box,
-    url("/assets/meadow.webp") center / cover border-box;
-}
-#profile-map {
-  border-radius: 18px;
-  box-shadow: 0 8px 24px #22342609;
-}
-.person-node {
-  background: var(--surface);
-}
 .document-sources button[aria-pressed="true"] {
   box-shadow: inset 3px 0 #5386a4;
 }
