@@ -15,7 +15,7 @@ function preview(isSource: boolean) {
   for (const [id, value] of Object.entries(
     isSource
       ? {
-          "sheet-meta": "Spud’s résumé.pdf / page 1",
+          "sheet-meta": "Diego’s résumé.pdf / page 1",
           "sheet-title": "Experience",
           "sheet-body":
             "Bed tester, Nap Works. Tested 42 dog beds. Rejected one for squeaking when I rolled over.",
@@ -23,10 +23,10 @@ function preview(isSource: boolean) {
         }
       : {
           "sheet-meta": "user.md / v2",
-          "sheet-title": "Spud",
+          "sheet-title": "Diego",
           "sheet-body":
-            "Spud is the bulldog who tests every dog bed at Nap Works. He signs off by falling asleep.",
-          "sheet-source": "↳ Spud’s résumé.pdf · page 1",
+            "Diego is the bulldog who tests every dog bed at Nap Works. He signs off by falling asleep.",
+          "sheet-source": "↳ Diego’s résumé.pdf · page 1",
         },
   )) {
     const node = document.getElementById(id);
