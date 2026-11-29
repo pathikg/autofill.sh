@@ -120,6 +120,17 @@ Resources:
         deadLetterTargetArn: !GetAtt IngestionDeadLetterQueue.Arn
         maxReceiveCount: 3
 
+  PiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../apps/backend/dist/lambda/pi/
+      Handler: index.handler
+      Timeout: 55
+      MemorySize: 512
+      Environment:
+        Variables:
+          PI_MODEL_API_KEY: !Ref PiModelApiKey
+
   IngestionFunction:
     Type: AWS::Serverless::Function
     Properties:
@@ -127,10 +138,13 @@ Resources:
       Handler: index.handler
       Timeout: 75
       MemorySize: 768
+      Policies:
+        - LambdaInvokePolicy:
+            FunctionName: !Ref PiFunction
       Environment:
         Variables:
           DATABASE_URL: !Ref WorkerDatabaseUrl
-          PI_MODEL_API_KEY: !Ref PiModelApiKey
+          PI_FUNCTION_NAME: !Ref PiFunction
           R2_ENDPOINT: !Ref R2Endpoint
           R2_BUCKET: !Ref R2Bucket
           R2_ACCESS_KEY_ID: !Ref R2AccessKeyId

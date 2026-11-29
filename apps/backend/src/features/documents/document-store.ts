@@ -76,7 +76,7 @@ export function createDocumentStore(database: Pool) {
                 row_to_json(job) as job
          from autofill.documents d
          left join lateral (
-           select id, document_id as "documentId", created_at as "createdAt", status, result, failure
+           select id, document_id as "documentId", created_at as "createdAt", status, result, failure, case when status='processing' then progress end as progress
            from autofill.ingestion_jobs
            where user_id = d.user_id and document_id = d.id
            order by created_at desc, id desc limit 1

@@ -167,3 +167,25 @@ dd {
   border-radius: 9px;
   background: #e4efe8;
 }
+
+.processing-upload::before {
+  content: "";
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  margin-right: 0.5em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -0.1em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .processing-upload::before {
+    animation: ingestion-spin 1s linear infinite;
+  }
+}
+@keyframes ingestion-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
