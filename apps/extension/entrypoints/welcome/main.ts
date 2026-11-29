@@ -133,3 +133,28 @@ if (stage) {
   reduced.addEventListener("change", sync);
   getTab("quick-fill").addEventListener("click", start);
 }
+
+const documents =
+  document.querySelectorAll<HTMLButtonElement>("[data-document]");
+const mapDetails = document.querySelectorAll("#profile-map [data-source]");
+function highlightDocument(button: HTMLButtonElement) {
+  const facts: string[] = [];
+  for (const card of documents)
+    card.setAttribute("aria-pressed", String(card === button));
+  for (const detail of mapDetails) {
+    const selected =
+      detail.getAttribute("data-source") === button.dataset.document;
+    detail.classList.toggle("selected", selected);
+    if (selected && detail.classList.contains("fact-node")) {
+      facts.push(
+        `${detail.querySelector("small")?.textContent}: ${detail.querySelector("strong")?.textContent}`,
+      );
+    }
+  }
+  const summary = document.getElementById("document-summary");
+  if (summary) summary.textContent = facts.join(". ");
+}
+for (const card of documents) {
+  card.addEventListener("click", () => highlightDocument(card));
+  if (card.getAttribute("aria-pressed") === "true") highlightDocument(card);
+}

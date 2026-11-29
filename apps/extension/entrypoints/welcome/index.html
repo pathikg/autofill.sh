@@ -78,22 +78,32 @@
           </div>
         </div>
       </section>
-      <section id="how" class="how">
-        <h2>From document<br />to profile.</h2>
-        <div>
-          <h3>Start with the basics</h3>
-          <p>
-            Add a name and contact details, or skip straight to your first
-            upload.
-          </p>
+      <section id="how" aria-labelledby="document-title">
+        <div class="document-sources">
+          <h2 id="document-title">Your documents,<br /><em>one profile.</em></h2>
+          <p>Select a sample document to trace its details.</p>
+          <button type="button" data-document="lease" aria-controls="profile-map" aria-pressed="true"><span class="paper-icon" aria-hidden="true"></span><span>Rental agreement<small>Home address</small></span></button>
+          <button type="button" data-document="certificate" aria-controls="profile-map" aria-pressed="false"><span class="paper-icon" aria-hidden="true"></span><span>Course certificate<small>Education</small></span></button>
+          <button type="button" data-document="resume" aria-controls="profile-map" aria-pressed="false"><span class="paper-icon" aria-hidden="true"></span><span>Résumé<small>Work experience</small></span></button>
         </div>
-        <div>
-          <h3>Bring a document</h3>
-          <p>
-            Upload a PDF with selectable text. Review the details it adds to
-            your profile and follow each page citation.
-          </p>
-        </div>
+        <section id="profile-map" aria-label="Avery Morgan’s sample profile">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <line data-source="lease" x1="50" y1="50" x2="18" y2="18" />
+            <line data-source="lease" x1="50" y1="50" x2="82" y2="18" />
+            <line data-source="certificate" x1="50" y1="50" x2="18" y2="50" />
+            <line data-source="certificate" x1="50" y1="50" x2="82" y2="50" />
+            <line data-source="resume" x1="50" y1="50" x2="18" y2="82" />
+            <line data-source="resume" x1="50" y1="50" x2="82" y2="82" />
+          </svg>
+          <div class="person-node"><span aria-hidden="true">AM</span><strong>Avery Morgan</strong></div>
+          <div class="fact-node" data-source="lease"><small>City</small><strong>Portland</strong></div>
+          <div class="fact-node" data-source="lease"><small>State</small><strong>Oregon</strong></div>
+          <div class="fact-node" data-source="certificate"><small>Course</small><strong>Service design</strong></div>
+          <div class="fact-node" data-source="certificate"><small>School</small><strong>Design Club</strong></div>
+          <div class="fact-node" data-source="resume"><small>Role</small><strong>Product designer</strong></div>
+          <div class="fact-node" data-source="resume"><small>Company</small><strong>Fern Studio</strong></div>
+        </section>
+        <span id="document-summary" class="map-summary" role="status"></span>
       </section>
     </main>
     <footer><span>autofill.sh</span><a href="#top">Back to top ↑</a></footer>
