@@ -169,7 +169,7 @@ if (documentSection && documents.length) {
       selected = (selected + 1) % documents.length;
       highlightDocument(documents.item(selected), false);
       schedule();
-    }, 2200);
+    }, 1000);
   }
   for (const [index, card] of documents.entries()) {
     card.addEventListener("click", () => {
