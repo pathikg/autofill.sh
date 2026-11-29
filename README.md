@@ -61,6 +61,10 @@ gh variable set DEV_DEPLOY_ROLE_ARN --repo pathikg/autofill.sh --body "$role"
 
 Enable the variable before merging the workflow to deploy on that merge. If enabled later, the next main push deploys. To retry a failed deployment, rerun the main workflow in Actions. To pause future deployments, remove the variable. Keep schema changes compatible with the currently deployed Lambdas during rollout.
 
+### Planned production rollout
+
+When production is ready, change the dev workflow trigger, revision check, and AWS trust policy together so only pushes to `dev` deploy to the dev stack. Promote tested changes through a PR from `dev` to `main`. Give the production workflow its own deployment role, stack, and environment settings before enabling deployments from `main`.
+
 ## Website and extension onboarding
 
 Run `npm run dev --workspace @autofill-sh/website` to preview the public landing page. Its install link opens the Chrome Web Store listing. The website builds to `apps/website/dist` and can be served by a static host. The extension opens its own welcome page after installation for Google sign-in and workspace access.
