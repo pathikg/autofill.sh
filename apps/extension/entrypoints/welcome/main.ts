@@ -154,21 +154,14 @@ function highlightDocument(button: HTMLButtonElement, announce: boolean) {
   const summary = document.getElementById("document-summary");
   if (summary) summary.textContent = announce ? facts.join(". ") : "";
 }
-const sourcePanel = document.querySelector<HTMLElement>(".document-sources");
 const documentSection = document.getElementById("how");
-if (sourcePanel && documentSection && documents.length) {
+if (documentSection && documents.length) {
   let selected = 0;
   let visible = false;
   let timer: number | undefined;
   function schedule() {
     window.clearTimeout(timer);
-    if (
-      !visible ||
-      document.hidden ||
-      reduced.matches ||
-      sourcePanel?.matches(":hover, :focus-within")
-    )
-      return;
+    if (!visible || document.hidden || reduced.matches) return;
     timer = window.setTimeout(() => {
       selected = (selected + 1) % documents.length;
       highlightDocument(documents.item(selected), false);
@@ -191,9 +184,6 @@ if (sourcePanel && documentSection && documents.length) {
     { threshold: 0.25 },
   );
   observer.observe(documentSection);
-  for (const event of ["pointerenter", "pointerleave", "focusin"])
-    sourcePanel.addEventListener(event, schedule);
-  sourcePanel.addEventListener("focusout", () => queueMicrotask(schedule));
   reduced.addEventListener("change", schedule);
   document.addEventListener("visibilitychange", schedule);
 }

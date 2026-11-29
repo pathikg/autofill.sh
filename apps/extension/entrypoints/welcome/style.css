@@ -506,6 +506,8 @@ footer span {
   color: var(--leaf);
 }
 .document-sources p {
+  margin: 20px 0 24px;
+  max-width: 36ch;
   color: #52605b;
 }
 .document-sources button {
@@ -652,5 +654,52 @@ footer span {
     transition:
       background-color 0.45s,
       border-color 0.45s;
+  }
+}
+
+/* Crop the hero landscape to a quiet edge around each live illustration. */
+.sample-site,
+#profile-map {
+  border: 3px solid transparent;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(120deg, #f9faf850, #f9faf86b) border-box,
+    url("/assets/meadow.webp") center / cover border-box;
+}
+#profile-map {
+  border-radius: 18px;
+  box-shadow: 0 8px 24px #22342609;
+}
+.person-node {
+  background: var(--surface);
+}
+.document-sources button[aria-pressed="true"] {
+  box-shadow: inset 3px 0 #5386a4;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #profile-map line.selected {
+    stroke-dasharray: 1;
+    animation: trace-fact 680ms ease-out both;
+  }
+  #profile-map .fact-node.selected {
+    animation: reveal-fact 620ms ease-out both;
+  }
+  @keyframes trace-fact {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes reveal-fact {
+    from {
+      transform: translateY(4px);
+      opacity: 0.62;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
   }
 }
