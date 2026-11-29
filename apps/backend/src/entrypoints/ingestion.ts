@@ -3,7 +3,7 @@ import { type FixtureResult, ingestionAccepted } from "@autofill-sh/contracts";
 import type { SQSEvent } from "aws-lambda";
 import { createDatabase, requireEnv } from "../adapters/database.ts";
 import { createObjectStorage } from "../adapters/objects.ts";
-import { proposePdfNotes } from "../adapters/pi-ingestion.ts";
+import { createPiClient } from "../adapters/pi-client.ts";
 import { createJobStore } from "../features/ingestion/job-store.ts";
 import { createPdfPublisher } from "../features/ingestion/pdf-publication.ts";
 
@@ -50,7 +50,11 @@ export async function handler(event: SQSEvent) {
     });
     runIngestion = createIngestionHandler(
       createJobStore(db),
-      createPdfPublisher(db, objects, proposePdfNotes),
+      createPdfPublisher(
+        db,
+        objects,
+        createPiClient(requireEnv("PI_FUNCTION_NAME")),
+      ),
     );
   }
   return runIngestion(event);

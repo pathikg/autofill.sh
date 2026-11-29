@@ -4,8 +4,11 @@ import { once } from "node:events";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import test from "node:test";
+import { setTimeout as delay } from "node:timers/promises";
+import { EventStreamCodec } from "@smithy/core/event-streams";
 import { Pool } from "pg";
 import { createObjectStorage } from "../../adapters/objects.ts";
+import { createDocumentStore } from "../documents/document-store.ts";
 import { createOnboardingPublisher } from "../profiles/onboarding-publication.ts";
 import { createJobStore } from "./job-store.ts";
 
@@ -27,7 +30,47 @@ test("an R2 PDF advances the current notes to version two exactly once on SQS re
     documentId = randomUUID(),
     objects = new Map();
   let denyRead = false;
+  globalThis.awslambda = { streamifyResponse: (fn) => fn };
+  const pi = await import("../../../dist/lambda/pi/index.mjs");
+  const codec = new EventStreamCodec(
+    (bytes) => Buffer.from(bytes).toString(),
+    (str) => Buffer.from(str),
+  );
+  let invocations = 0;
   const server = createServer(async (req, res) => {
+    if (
+      req.url.startsWith(
+        "/2021-11-15/functions/private-pi/response-streaming-invocations",
+      )
+    ) {
+      assert.match(req.headers.authorization, /AWS4-HMAC-SHA256/);
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      invocations++;
+      res.writeHead(200, {
+        "content-type": "application/vnd.amazon.eventstream",
+      });
+      function frame(event, body, type) {
+        res.write(
+          codec.encode({
+            headers: {
+              ":message-type": { type: "string", value: "event" },
+              ":event-type": { type: "string", value: event },
+              ":content-type": { type: "string", value: type },
+            },
+            body: Buffer.from(body),
+          }),
+        );
+      }
+      await pi.handler(JSON.parse(Buffer.concat(chunks).toString()), {
+        write: (line) =>
+          frame("PayloadChunk", line, "application/octet-stream"),
+        end: () => {},
+      });
+      frame("InvokeComplete", "{}", "application/json");
+      res.end();
+      return;
+    }
     const key = decodeURIComponent(
       new URL(req.url, "http://localhost").pathname.slice("/fixture/".length),
     );
@@ -94,21 +137,39 @@ test("an R2 PDF advances the current notes to version two exactly once on SQS re
     "add_source",
   );
   let calls = 0;
+  let observedProgress;
   process.env.PI_MODEL_API_KEY = "test-provider-key";
   t.mock.method(globalThis, "fetch", async (url, init) => {
     assert.equal(String(url), "https://api.openai.com/v1/responses");
     const payload = JSON.parse(init.body);
-    assert.match(JSON.stringify(payload.input), /Test Person/);
-    assert.match(JSON.stringify(payload.input), /Sam Example/);
-    assert.equal(payload.tools?.length ?? 0, 0);
-    calls++;
+    const isLabel = payload.model === "gpt-6-luna";
+    if (!isLabel) {
+      assert.equal(payload.model, "gpt-6.2-sol");
+      assert.equal(payload.reasoning.effort, "medium");
+      assert.match(JSON.stringify(payload.input), /Test Person/);
+      assert.match(JSON.stringify(payload.input), /Sam Example/);
+      assert.equal(payload.tools?.length ?? 0, 0);
+      for (let i = 0; i < 100; i++) {
+        observedProgress = (await jobs.find(owner, job.id)).progress;
+        if (observedProgress?.label === "Reviewing experience") break;
+        await delay(10);
+      }
+      assert.deepEqual(
+        (await createDocumentStore(api).list(owner))[0].job.progress,
+        observedProgress,
+      );
+      assert.equal(await jobs.find(randomUUID(), job.id), null);
+      calls++;
+    }
     const item = {
       type: "message",
       id: "msg_fixture",
       role: "assistant",
       content: [],
     };
-    const text = `- Sample name: Sam Example [${documentId}, p. 1]`;
+    const text = isLabel
+      ? "Reviewing experience"
+      : `- Sample name: Sam Example [${documentId}, p. 1]`;
     const events = [
       { type: "response.output_item.added", item },
       {
@@ -128,6 +189,11 @@ test("an R2 PDF advances the current notes to version two exactly once on SQS re
   connection.searchParams.set("host", host);
   connection.searchParams.set("options", "-c role=autofill_worker");
   Object.assign(process.env, {
+    PI_FUNCTION_NAME: "private-pi",
+    AWS_ENDPOINT_URL_LAMBDA: `http://127.0.0.1:${server.address().port}`,
+    AWS_ACCESS_KEY_ID: "fixture",
+    AWS_SECRET_ACCESS_KEY: "fixture",
+    AWS_REGION: "ap-south-1",
     DATABASE_URL: connection.href,
     R2_BUCKET: "fixture",
     R2_ENDPOINT: `http://127.0.0.1:${server.address().port}`,
@@ -167,6 +233,9 @@ test("an R2 PDF advances the current notes to version two exactly once on SQS re
     objects.get(revisions[1].object_key).toString(),
     /Test Person[\s\S]*Sam Example/,
   );
+  assert.equal(observedProgress?.stage, "analyzing");
+  assert.equal(observedProgress.label, "Reviewing experience");
+  assert.equal(invocations, 1);
   assert.equal(calls, 1);
   assert.equal(objects.size, 3);
 });

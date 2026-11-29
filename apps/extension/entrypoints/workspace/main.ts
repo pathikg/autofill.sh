@@ -89,6 +89,12 @@ function describeUpload(upload: Workspace["uploads"][number]) {
   if (upload.status === "pending") return "Waiting for verification";
   if (!job || job.status === "pending_dispatch")
     return "Verified · waiting to queue";
+  if (job.status === "processing" && job.progress) {
+    const step = { loading: 1, extracting: 2, analyzing: 3, publishing: 4 }[
+      job.progress.stage
+    ];
+    return `${job.progress.label}… · Step ${step} of 4${Date.now() - Date.parse(job.createdAt) >= 60_000 ? " · Still processing" : ""}`;
+  }
   if (Date.now() - Date.parse(job.createdAt) >= 60_000)
     return "Still processing";
   return job.status === "processing" ? "Processing" : "Queued";
@@ -113,6 +119,8 @@ function render(data: Workspace) {
       uploadList,
       `${upload.fileName} · ${describeUpload(upload)}`,
     );
+    if (upload.job?.status === "processing")
+      item.classList.add("processing-upload");
     if (upload.job?.status === "complete") {
       appendItem(
         resultList,

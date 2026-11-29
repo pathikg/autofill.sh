@@ -48,6 +48,11 @@ export const fixtureResult = z.object({
 });
 export type FixtureResult = z.infer<typeof fixtureResult>;
 
+const ingestionProgress = z.object({
+  stage: z.enum(["loading", "extracting", "analyzing", "publishing"]),
+  label: z.string().min(1).max(80),
+});
+export type IngestionProgress = z.infer<typeof ingestionProgress>;
 const jobIds = {
   id: z.uuid(),
   documentId: z.uuid(),
@@ -57,6 +62,7 @@ export const ingestionJob = z.discriminatedUnion("status", [
   z.object({
     ...jobIds,
     status: z.enum(["pending_dispatch", "queued", "processing"]),
+    progress: ingestionProgress.nullish(),
   }),
   z.object({
     ...jobIds,

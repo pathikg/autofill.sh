@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
+import type { IngestionProgress } from "@autofill-sh/contracts";
 import type { Pool } from "pg";
 import { getDocumentProxy } from "unpdf";
+import type { PiInput } from "../../adapters/pi-contract.ts";
 
 class InvalidSource extends Error {}
 export async function pdfPages(bytes: Uint8Array) {
@@ -30,26 +32,16 @@ export async function pdfPages(bytes: Uint8Array) {
   }
 }
 
-export interface PiInput {
-  currentMarkdown: string;
-  change: {
-    kind: "add_source";
-    source: {
-      kind: "pdf";
-      sourceId: string;
-      fileName: string;
-      pages: { number: number; text: string }[];
-    };
-  };
-}
-
 export function createPdfPublisher(
   db: Pool,
   objects: {
     read(key: string): Promise<Uint8Array>;
     putProfileNotes(key: string, markdown: string): Promise<void>;
   },
-  propose: (input: PiInput) => Promise<string>,
+  propose: (
+    input: PiInput,
+    onLabel: (label: string) => Promise<void>,
+  ) => Promise<string>,
 ) {
   return async (jobId: string, lease: string): Promise<boolean> => {
     const { rows } = await db.query<{
@@ -72,11 +64,19 @@ export function createPdfPublisher(
     const source = rows[0];
     if (!source) throw new Error("Lost ingestion lease");
     if (source.operation === "legacy_sample") return false;
+    async function report(stage: IngestionProgress["stage"], label: string) {
+      const updated = await db.query(
+        "update autofill.ingestion_jobs set progress=$3 where id=$1 and status='processing' and lease_id=$2 and least(lease_until,deadline_at)>clock_timestamp()",
+        [jobId, lease, { stage, label }],
+      );
+      if (!updated.rowCount) throw new Error("Lost ingestion lease");
+    }
     try {
       if (!source.parent)
         throw new InvalidSource(
           "Publish the initial profile before ingesting a PDF.",
         );
+      await report("loading", "Opening the PDF and profile notes");
       const [prior, pdf] = await Promise.all([
         objects.read(source.notes),
         objects.read(source.object_key),
@@ -86,20 +86,26 @@ export function createPdfPublisher(
         throw new InvalidSource(
           "The profile exceeds the ingestion text limit.",
         );
+      await report("extracting", "Reading PDF pages");
       const pages = await pdfPages(pdf);
+      await report("analyzing", "Finding cited details");
       const additions = (
-        await propose({
-          currentMarkdown,
-          change: {
-            kind: "add_source",
-            source: {
-              kind: "pdf",
-              sourceId: source.document_id,
-              fileName: source.file_name,
-              pages,
+        await propose(
+          {
+            baseRevisionId: source.parent,
+            currentMarkdown,
+            change: {
+              kind: "add_source",
+              source: {
+                kind: "pdf",
+                sourceId: source.document_id,
+                fileName: source.file_name,
+                pages,
+              },
             },
           },
-        })
+          (label) => report("analyzing", label),
+        )
       ).trim();
       const citations = new Set(
         pages.map((page) => `[${source.document_id}, p. ${page.number}]`),
@@ -121,6 +127,7 @@ export function createPdfPublisher(
       const id = randomUUID(),
         version = source.version + 1,
         key = `${source.user_id}/profile-revisions/${id}/user.md`;
+      await report("publishing", "Saving cited notes");
       await objects.putProfileNotes(
         key,
         `${currentMarkdown.trimEnd()}\n\n${additions}\n`,
