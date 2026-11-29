@@ -139,8 +139,11 @@ const documents =
 const mapDetails = document.querySelectorAll("#profile-map [data-source]");
 function highlightDocument(button: HTMLButtonElement, announce: boolean) {
   const facts: string[] = [];
-  for (const card of documents)
+  for (const [index, card] of documents.entries()) {
     card.setAttribute("aria-pressed", String(card === button));
+    if (card === button)
+      card.parentElement?.style.setProperty("--active-row", String(index));
+  }
   for (const detail of mapDetails) {
     const selected =
       detail.getAttribute("data-source") === button.dataset.document;
