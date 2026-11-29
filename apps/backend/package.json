@@ -6,7 +6,7 @@
   "scripts": {
     "test": "node --test src/features/**/*.test.mjs",
     "typecheck": "tsc -p tsconfig.json",
-    "build": "rm -rf dist/lambda && esbuild api=src/entrypoints/api.ts pi=src/entrypoints/pi.ts ingestion=src/entrypoints/ingestion.ts --bundle --platform=node --target=node24 --format=esm '--banner:js=import { createRequire } from \"node:module\"; const require = createRequire(import.meta.url);' --outdir=dist/lambda --entry-names=[name]/index --out-extension:.js=.mjs && mkdir -p dist/lambda/pi/add-pdf-source && cp src/adapters/add-pdf-source/SKILL.md dist/lambda/pi/add-pdf-source/ && node --input-type=module -e 'await Promise.all([import(\"./dist/lambda/api/index.mjs\"), import(\"./dist/lambda/ingestion/index.mjs\")])'"
+    "build": "rm -rf dist/lambda && esbuild api=src/entrypoints/api.ts pi=src/entrypoints/pi.ts ingestion=src/entrypoints/ingestion.ts --bundle --platform=node --target=node24 --format=esm '--banner:js=import { createRequire } from \"node:module\"; const require = createRequire(import.meta.url);' --outdir=dist/lambda --entry-names=[name]/index --out-extension:.js=.mjs && cp certs/supabase-root-ca.pem dist/lambda/api/ && cp certs/supabase-root-ca.pem dist/lambda/ingestion/ && mkdir -p dist/lambda/pi/add-pdf-source && cp src/adapters/add-pdf-source/SKILL.md dist/lambda/pi/add-pdf-source/ && node --input-type=module -e 'await Promise.all([import(\"./dist/lambda/api/index.mjs\"), import(\"./dist/lambda/ingestion/index.mjs\")])'"
   },
   "dependencies": {
     "@autofill-sh/contracts": "0.0.0",

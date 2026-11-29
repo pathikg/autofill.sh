@@ -29,3 +29,9 @@ This is the V1 Chrome extension and AWS backend. Start changes in the feature th
 - Run `npm ci` and `npm run check` from the repository root. The check runs formatting and lint checks, source import rules, type checking, and builds.
 - When implementing behavior, use a focused failing test first where there is a clear local test path. Keep tests beside the behavior with matching names such as `start-ingestion.test.ts`. Use realistic inputs and pin down externally visible results, including retry and deadline behavior.
 - Build from the workspace root. The API and worker deploy from their own bundled artifacts.
+
+## Pull requests and deployment
+
+Before opening or updating a PR, review the diff against its base. Remove unrelated changes and explain the behavior and how you verified it. Use the P Stack `unslop` skill for the PR description when available.
+
+Use P Stack's Babysit playbook in `poteto-mode` when available. After pushing, watch the PR checks with `gh pr checks --watch`. Inspect failed jobs, fix the cause on the PR branch and watch the new run. When a requested merge reaches main, watch the Check workflow for that merge SHA with `gh run watch <run-id> --exit-status`. Report the dev deployment and smoke check results separately from the PR checks.

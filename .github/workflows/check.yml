@@ -13,6 +13,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Check pull request diff
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: git diff --check "$BASE...$HEAD"
       - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
@@ -21,3 +29,73 @@ jobs:
       - run: npm run check
       - name: Test the Postgres migration
         run: sh supabase/tests/run-profile-revision-schema.sh
+      - name: Verify deployment bundles
+        run: |
+          openssl x509 -in apps/backend/certs/supabase-root-ca.pem -checkend 0 -noout
+          for handler in api ingestion pi; do
+            test -s "apps/backend/dist/lambda/$handler/index.mjs"
+          done
+          for handler in api ingestion; do
+            cmp apps/backend/certs/supabase-root-ca.pem "apps/backend/dist/lambda/$handler/supabase-root-ca.pem"
+          done
+          test -s apps/backend/dist/lambda/pi/add-pdf-source/SKILL.md
+      - name: Save checked Lambda bundles for dev
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEV_DEPLOY_ROLE_ARN != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev-lambdas
+          path: apps/backend/dist/lambda/
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  deploy-dev:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEV_DEPLOY_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    concurrency:
+      group: autofill-dev-deployment
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ap-south-1
+      STACK: autofill-sh-dev
+      BUCKET: autofill-sh-dev-artifacts-140627073986
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check this commit is still on the tip of main
+        id: revision
+        run: |
+          latest=$(git ls-remote origin refs/heads/main | cut -f1)
+          test -n "$latest"
+          echo "current=$([[ "$latest" == "$GITHUB_SHA" ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - if: steps.revision.outputs.current == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: dev-lambdas
+          path: apps/backend/dist/lambda/
+      - if: steps.revision.outputs.current == 'true'
+        uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708 # v5
+        with:
+          role-to-assume: ${{ vars.DEV_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          allowed-account-ids: "140627073986"
+      - name: Package and update dev
+        if: steps.revision.outputs.current == 'true'
+        run: |
+          aws cloudformation package --template-file infra/template.yaml \
+            --s3-bucket "$BUCKET" --s3-prefix github-deploy --output-template-file "$RUNNER_TEMP/dev.yml"
+          aws cloudformation deploy --template-file "$RUNNER_TEMP/dev.yml" --stack-name "$STACK" \
+            --capabilities CAPABILITY_IAM --no-fail-on-empty-changeset
+      - name: Verify the deployed API
+        if: steps.revision.outputs.current == 'true'
+        run: |
+          url=$(aws cloudformation describe-stacks --stack-name "$STACK" \
+            --query "Stacks[0].Outputs[?OutputKey=='UploadApiUrl'].OutputValue | [0]" --output text)
+          curl --fail --silent --show-error --retry 4 "$url/health" | jq -e '.status == "ok"'
+          status=$(curl --silent --show-error --output "$RUNNER_TEMP/profile-response.json" \
+            --write-out '%{http_code}' "$url/profile/notes")
+          test "$status" = 401
+          jq -e '.message == "Sign in to continue."' "$RUNNER_TEMP/profile-response.json"

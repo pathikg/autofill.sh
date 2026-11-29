@@ -28,11 +28,42 @@ The SAM template deploys the API, the ingestion worker, and the SQS queues. The 
 
 1. Apply the milestone migration in `supabase/migrations` to the development project. Provision separate Postgres login roles that inherit `autofill_api` and `autofill_worker`. Copy the shared transaction pooler host from Supabase’s Connect dialog. Use port `6543` and the username `<login-role>.<project-ref>` in each Lambda’s connection URL. [Supabase database connections](https://supabase.com/docs/guides/database/connecting-to-postgres)
 2. Create a private R2 Standard bucket and a bucket-scoped **Object Read & Write** credential. Keep public access disabled. The extension sends a signed PUT directly to R2 with a five-minute expiry, an exact byte count and type, and `If-None-Match: *`. The API uses a signed HEAD to verify it. [R2 presigned URLs](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)
-3. Run `npm run check` to build both Lambda bundles. Download the CA certificate from Supabase’s Database Settings and copy it as `supabase-root-ca.pem` into both bundle directories. Add `sslmode=verify-full&sslrootcert=/var/task/supabase-root-ca.pem` to the two database URLs. Deploy `infra/template.yaml` with AWS SAM to the development AWS account. Supply the Supabase URL, the two database connection URLs, and the R2 endpoint, bucket, and scoped S3 credentials through your deployment environment. Keep database passwords and R2 secrets out of the extension. [Supabase certificate setup](https://supabase.com/docs/guides/database/psql)
+3. Run `npm run check` to build both Lambda bundles. The build includes the public Supabase CA certificate in each database client Lambda. Add `sslmode=verify-full&sslrootcert=/var/task/supabase-root-ca.pem` to the two database URLs. Deploy `infra/template.yaml` with AWS SAM to the development AWS account. Supply the Supabase URL, the two database connection URLs, and the R2 endpoint, bucket, and scoped S3 credentials through your deployment environment. Keep database passwords and R2 secrets out of the extension. [Supabase certificate setup](https://supabase.com/docs/guides/database/psql)
 4. Set `WXT_UPLOAD_API_URL` to the stack’s `UploadApiUrl` output and `WXT_R2_ENDPOINT` to the account’s R2 S3 endpoint in `apps/extension/.env.local`. Rebuild and reload the unpacked extension.
 5. Sign in, open the workspace, save or skip the optional basics, and choose **Upload sample PDF**. Reopen the workspace to check the upload status and see the sample result under **Saved info**. The worker writes a fixture result, and completed results are labeled as samples.
 
 [AGENTS.md](AGENTS.md) maps responsibilities and records the code conventions.
+
+## Continuous deployment to dev
+
+After the one-time setup below, each push to main first runs the repository checks and Postgres tests. The deployment job packages the checked API, ingestion, and Pi Lambda bundles, updates the existing dev CloudFormation stack, then checks API health and verifies that the profile route requires sign-in. Updates reuse the stack's current parameters. GitHub obtains a short-lived AWS session through OIDC.
+
+### One-time setup after review
+
+Apply any pending Supabase migrations to dev before enabling deployments, including the ingestion progress column required by the Pi worker. Schema migrations, extension distribution, and R2 bucket administration are separate from this AWS workflow.
+
+The bootstrap template targets the existing personal AWS account in ap-south-1. It creates the GitHub OIDC provider and role. If that provider is introduced separately in the meantime, reuse the existing provider before creating the stack. From this repository, run:
+
+```sh
+export AWS_PROFILE=aws-personal AWS_REGION=ap-south-1
+test "$(aws sts get-caller-identity --query Account --output text)" = 140627073986 || exit 1
+resource_id() {
+  aws cloudformation describe-stack-resource --stack-name autofill-sh-dev \
+    --logical-resource-id "$1" --query StackResourceDetail.PhysicalResourceId --output text
+}
+aws cloudformation deploy --stack-name autofill-github-dev-access \
+  --template-file infra/github-dev-deploy.yaml --capabilities CAPABILITY_IAM \
+  --parameter-overrides ApiId="$(resource_id UploadApi)" QueueMappingId="$(resource_id IngestionFunctionQueue)"
+role=$(aws cloudformation describe-stacks --stack-name autofill-github-dev-access \
+  --query "Stacks[0].Outputs[?OutputKey=='DeployRoleArn'].OutputValue | [0]" --output text)
+gh variable set DEV_DEPLOY_ROLE_ARN --repo pathikg/autofill.sh --body "$role"
+```
+
+Enable the variable before merging the workflow to deploy on that merge. If enabled later, the next main push deploys. To retry a failed deployment, rerun the main workflow in Actions. To pause future deployments, remove the variable. Keep schema changes compatible with the currently deployed Lambdas during rollout.
+
+### Planned production rollout
+
+When production is ready, change the dev workflow trigger, revision check, and AWS trust policy together so only pushes to `dev` deploy to the dev stack. Promote tested changes through a PR from `dev` to `main`. Give the production workflow its own deployment role, stack, and environment settings before enabling deployments from `main`.
 
 ## Website and extension onboarding
 
