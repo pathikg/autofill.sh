@@ -2,17 +2,25 @@
 
 The extension helps users build an editable profile and reuse it on web forms. The [roadmap](v1-roadmap.md) describes the build order. The [Milestone 2 draft](milestone-2-spec.md) shows the proposed Pi and Fill Service contracts.
 
+## Current PDF ingestion in dev
+
+The original Shared Pi service drawing from Obsidian shows two uses for Pi. PDF ingestion runs in dev today. The chat correction and clarification paths are planned. In both paths, the backend owns publication of `user.md`.
+
+![Shared Pi service for PDF ingestion and planned chat corrections](architecture/current-ingestion.svg)
+
+[Open the editable Shared Pi service diagram](architecture/current-ingestion.excalidraw)
+
 ## Services
 
-| Component                           | Responsibility                                                                                                                                              |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Chrome extension                    | Google sign-in, onboarding, upload status, Saved info, Quick Fill, and sidebar chat. The content script reads selected fields and applies values.           |
-| API Gateway and orchestrator Lambda | One public API. Verifies the Supabase session and ownership, signs uploads, dispatches jobs, answers status requests, and handles fill and profile changes. |
-| Private Pi Lambda                   | Accepts numbered PDF text and current notes from the worker. Streams a progress label and a cited proposal. Only this function receives the model key.      |
-| SQS and ingestion Lambda            | Delivers job IDs. The worker loads the owned source and current revision, records progress, and publishes Markdown.                                         |
-| Supabase Auth and Postgres          | Sign-in and durable storage for document metadata and job state. The schema for Markdown revisions is open.                                                 |
-| Cloudflare R2                       | Private storage for original files and the proposed `user.md` artifact.                                                                                     |
-| Fill Service                        | Uses a separate model call to match selected fields against the signed-in user's Markdown.                                                                  |
+| Component                           | Responsibility                                                                                                                                         |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Chrome extension                    | Google sign-in, onboarding, upload status, and Profile. Quick Fill and sidebar chat are planned.                                                       |
+| API Gateway and orchestrator Lambda | One public API. Verifies the Supabase session and ownership, signs uploads, dispatches jobs, answers status requests, and serves the current profile.  |
+| Private Pi Lambda                   | Accepts numbered PDF text and current notes from the worker. Streams a progress label and a cited proposal. Only this function receives the model key. |
+| SQS and ingestion Lambda            | Delivers job IDs. The worker loads the owned source and current revision, records progress, and publishes Markdown.                                    |
+| Supabase Auth and Postgres          | Sign-in and durable storage for document metadata and job state. Tracks published Markdown revisions and each profile’s current revision.              |
+| Cloudflare R2                       | Private storage for original files and published `user.md` revisions.                                                                                  |
+| Planned Fill Service                | Uses a separate model call to match selected fields against the signed-in user's Markdown.                                                             |
 
 ## Upload and extraction
 
@@ -28,7 +36,7 @@ The extension helps users build an editable profile and reuse it on web forms. T
 - Show a before-and-after proposal when a user asks to change a saved value. Ask which entry they mean when multiple entries match. Check that the Markdown revision is still current before saving the change.
 - Share the chat behavior between onboarding and the Chrome sidebar. Chat can ask which address to use when the form needs a choice. The user can apply their selection to this form and explicitly choose whether to save a default for future forms.
 
-## Quick Fill
+## Planned Quick Fill
 
 On request, send field IDs, labels, section context, input types, and relevant options to the API. The Fill Service loads the user's Markdown and asks the matching model for one outcome per field. Apply validated suggestions to eligible empty fields in the original tab and frame. Leave ambiguous, unsupported, and manually edited fields for review. The user submits the form.
 
@@ -37,3 +45,21 @@ Keep the first fill API synchronous and use one model call for the whole form as
 ## Later decisions
 
 Defer GraphRAG until a measured retrieval problem warrants it. Evaluate Aadhaar, PAN, and payment-card handling separately before accepting those details. Use synthetic documents for the upload demo.
+
+## Proposed multi-document ingestion
+
+![Proposed format-specific extraction and batch publication](architecture/document-ingestion.svg)
+
+[Edit the proposed diagram](architecture/document-ingestion.excalidraw)
+
+Each document produces a private Markdown extract with a stable source ID and version. Preserve table headers and rows, page boundaries, document sections, and spreadsheet cell ranges so a reader can trace a profile fact back to its source. The current implementation stores uploaded originals and published profiles in private R2. Storage and retention for the proposed intermediate extracts are open decisions.
+
+For PDFs, compare embedded text with a small file-capable model on pages where layout carries meaning. For scans, evaluate OpenRouter's Mistral OCR parser against a direct file-capable model on synthetic examples with known table cells and page references. DOCX paragraphs and tables, CSV records, and XLSX sheets can use format-specific readers. Pi handles unsupported layouts through a skill or returns a review state. [OpenRouter OCR comparison](https://openrouter.ai/blog/insights/best-ocr-model/) · [OpenRouter table extraction study](https://openrouter.ai/blog/tutorials/extract-tables-from-pdf-llm/)
+
+Once the expected extracts are ready, the orchestrator reads the current revision to choose create or update. Onboarding may already have published v1 before the first upload. An update uses the current profile and the changed extracts. The worker checks citations and the base revision before publishing. Future field matching can use the cited Markdown directly. A graph can be evaluated later if matching tests show a need.
+
+GitHub tracks the editable scene and its SVG preview together. To revise the diagram, open the `.excalidraw` file in Excalidraw, save the scene, export the SVG, and commit both in the same PR.
+
+## Planned production rollout
+
+When production is ready, change the dev workflow trigger, revision check, and AWS trust policy together so only pushes to `dev` deploy to the dev stack. Promote tested changes through a PR from `dev` to `main`. Give the production workflow its own deployment role, stack, and environment settings before enabling deployments from `main`.

@@ -1,8 +1,12 @@
 # Milestone 2 · Profile notes and fill contracts
 
-Onboarding publishes the first readable `user.md`, even when the user skips uploads. Pi can create notes from sources or update published notes. When the user clicks **Quick Fill**, a separate model call matches the user's notes against the selected form fields. See the [proposed schema and retry rules](profile-revision-schema.md) for how the backend publishes the Markdown.
+## Current dev contract
 
-## Pi ingestion skill
+Onboarding publishes v1, including when uploads are skipped. For a verified PDF, the authorized dev account starts an ingestion job. The worker sends Pi the base revision ID, current Markdown, and one PDF source with numbered pages. Pi proposes cited additions. The worker publishes the revision, and Profile reads it through `GET /profile/notes`. See the [Pi message types](../apps/backend/src/adapters/pi-contract.ts), [revision rules](profile-revision-schema.md), and [current and proposed diagrams](v1-design.md#current-pdf-ingestion-in-dev).
+
+## Proposed Pi ingestion skill
+
+The examples below describe future create-from-sources, explicit correction, and Fill contracts.
 
 After the API verifies an upload, the worker uses the queued job ID to look up the owned document and fetch it from private R2. It supplies source IDs and page text to a fresh Pi session. The worker selects trusted ingestion instructions and limits the session to that job's inputs. Start with synthetic PDFs with selectable text and pasted notes.
 
@@ -147,4 +151,4 @@ Each requested ID gets exactly one outcome. The service checks IDs and output sh
 - Run the fill example. Check the work email, select option ID, blank billing address, and missing postcode. Exercise an unknown or duplicate field ID and an invalid select option.
 - Compare whole-form and section-based calls against the same expected answers before changing the batching strategy.
 
-The proposed schema and the public Fill route are open for review. The deployed upload and sample job contracts remain available during this design pass.
+The revision schema is deployed. The public Fill route remains a proposal.

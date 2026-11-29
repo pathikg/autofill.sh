@@ -1,9 +1,5 @@
 # autofill.sh
 
-A Chrome extension that turns uploaded documents into an editable profile and uses it to fill selected web form fields. This scaffold is the starting point for the V1 implementation.
-
-See the [visual V1 roadmap](docs/v1-roadmap.md) for the milestones and the [V1 design](docs/v1-design.md) for how the services fit together.
-
 ## Run the checks
 
 Use Node.js 24 and npm from the repository root.
@@ -13,9 +9,9 @@ npm ci
 npm run check
 ```
 
-The Chrome build is in `apps/extension/.output/chrome-mv3`. Load that folder as an unpacked extension. The Lambda bundles are in `apps/backend/dist/lambda/api` and `apps/backend/dist/lambda/ingestion`.
+The Chrome build is in `apps/extension/.output/chrome-mv3`. Load that folder as an unpacked extension. Find the API, ingestion worker, and private Pi bundles under `apps/backend/dist/lambda/`.
 
-The SAM template deploys the API, the ingestion worker, and the SQS queues. The repository checks run without cloud credentials.
+The SAM template deploys all three Lambdas, API Gateway, and the SQS queues. The repository checks run without cloud credentials.
 
 ## Set up Google sign-in
 
@@ -24,13 +20,13 @@ The SAM template deploys the API, the ingestion worker, and the SQS queues. The 
 3. Run `npm run build --workspace @autofill-sh/extension` and load or reload the unpacked extension at `chrome://extensions`. Copy its ID and allowlist `https://<extension-id>.chromiumapp.org/auth/callback` in Supabase under **Authentication → URL Configuration → Redirect URLs**. [Supabase redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls) · [Stable extension IDs](https://developer.chrome.com/docs/extensions/reference/manifest/key)
 4. Open the popup and choose **Sign in with Google**. Reopen the popup to verify the account persists, then choose **Sign out**. If the Google app uses Testing mode, test with an account on its test-user list.
 
-## Run the milestone 1 upload demo
+## Run the dev PDF ingestion demo
 
-1. Apply the milestone migration in `supabase/migrations` to the development project. Provision separate Postgres login roles that inherit `autofill_api` and `autofill_worker`. Copy the shared transaction pooler host from Supabase’s Connect dialog. Use port `6543` and the username `<login-role>.<project-ref>` in each Lambda’s connection URL. [Supabase database connections](https://supabase.com/docs/guides/database/connecting-to-postgres)
+1. Apply the migrations in timestamp order in `supabase/migrations` to the development project. Provision separate Postgres login roles that inherit `autofill_api` and `autofill_worker`. Copy the shared transaction pooler host from Supabase’s Connect dialog. Use port `6543` and the username `<login-role>.<project-ref>` in each Lambda’s connection URL. [Supabase database connections](https://supabase.com/docs/guides/database/connecting-to-postgres)
 2. Create a private R2 Standard bucket and a bucket-scoped **Object Read & Write** credential. Keep public access disabled. The extension sends a signed PUT directly to R2 with a five-minute expiry, an exact byte count and type, and `If-None-Match: *`. The API uses a signed HEAD to verify it. [R2 presigned URLs](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)
-3. Run `npm run check` to build both Lambda bundles. The build includes the public Supabase CA certificate in each database client Lambda. Add `sslmode=verify-full&sslrootcert=/var/task/supabase-root-ca.pem` to the two database URLs. Deploy `infra/template.yaml` with AWS SAM to the development AWS account. Supply the Supabase URL, the two database connection URLs, and the R2 endpoint, bucket, and scoped S3 credentials through your deployment environment. Keep database passwords and R2 secrets out of the extension. [Supabase certificate setup](https://supabase.com/docs/guides/database/psql)
+3. Run `npm run check` to build the Lambda bundles. The build includes the public Supabase CA certificate in each database client Lambda. Add `sslmode=verify-full&sslrootcert=/var/task/supabase-root-ca.pem` to the two database URLs. Deploy `infra/template.yaml` with AWS SAM to the development AWS account. Supply the Supabase URL, the two database connection URLs, the approved ingestion user ID, the Pi model API key, and the R2 endpoint, bucket, and scoped S3 credentials through your deployment environment. Keep database passwords and R2 secrets out of the extension. [Supabase certificate setup](https://supabase.com/docs/guides/database/psql)
 4. Set `WXT_UPLOAD_API_URL` to the stack’s `UploadApiUrl` output and `WXT_R2_ENDPOINT` to the account’s R2 S3 endpoint in `apps/extension/.env.local`. Rebuild and reload the unpacked extension.
-5. Sign in, open the workspace, save or skip the optional basics, and choose **Upload sample PDF**. Reopen the workspace to check the upload status and see the sample result under **Saved info**. The worker writes a fixture result, and completed results are labeled as samples.
+5. Sign in with the approved dev account. Save onboarding to publish the first profile revision, then choose **Upload sample PDF**. Once processing completes, open **Profile** to see the updated Markdown and its revision number.
 
 [AGENTS.md](AGENTS.md) maps responsibilities and records the code conventions.
 
@@ -62,10 +58,6 @@ gh variable set DEV_DEPLOY_ROLE_ARN --repo pathikg/autofill.sh --body "$role"
 ```
 
 Enable the variable before merging the workflow to deploy on that merge. If enabled later, the next main push deploys. To retry a failed deployment, rerun the main workflow in Actions. To pause future deployments, remove the variable. Keep schema changes compatible with the currently deployed Lambdas during rollout.
-
-### Planned production rollout
-
-When production is ready, change the dev workflow trigger, revision check, and AWS trust policy together so only pushes to `dev` deploy to the dev stack. Promote tested changes through a PR from `dev` to `main`. Give the production workflow its own deployment role, stack, and environment settings before enabling deployments from `main`.
 
 ## Website and extension onboarding
 

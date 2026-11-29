@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="913" viewBox="0 0 990 913" role="img" aria-labelledby="title"><title id="title">Proposed document ingestion architecture</title><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1 L7 4 L1 7" fill="none" stroke="#203844"/></marker></defs><rect width="100%" height="100%" fill="#fff"/>
+<text x="20" y="44" font-family="Arial,sans-serif" font-size="29" fill="#203844">From uploaded documents to one cited profile</text>
+<text x="20" y="78" font-family="Arial,sans-serif" font-size="18" fill="#203844">Proposed design   ·   Document routing and batch ingestion</text>
+<rect x="20" y="108" width="950" height="78" rx="12" fill="#dfedff" stroke="#203844"/>
+<text x="36" y="141" font-family="Arial,sans-serif" font-size="21" fill="#203844">Upload a batch</text>
+<text x="36" y="169" font-family="Arial,sans-serif" font-size="16" fill="#203844">Record a source ID and version per document. Inspect file type and page content.</text>
+<polyline points="490,186 490,203" fill="none" stroke="#203844" stroke-width="1.6" />
+<polyline points="171,203 818,203" fill="none" stroke="#203844" stroke-width="1.6" />
+<polyline points="171,203 171,221" fill="none" stroke="#203844" stroke-width="1.6" marker-end="url(#arrow)"/>
+<polyline points="495,203 495,221" fill="none" stroke="#203844" stroke-width="1.6" marker-end="url(#arrow)"/>
+<polyline points="818,203 818,221" fill="none" stroke="#203844" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="20" y="225" width="303" height="108" rx="12" fill="#eef3ff" stroke="#203844"/>
+<text x="36" y="258" font-family="Arial,sans-serif" font-size="21" fill="#203844">PDF or image</text>
+<text x="36" y="286" font-family="Arial,sans-serif" font-size="16" fill="#203844">Read embedded text or use OCR</text>
+<text x="36" y="306" font-family="Arial,sans-serif" font-size="16" fill="#203844">for scans and complex tables.</text>
+<rect x="344" y="225" width="303" height="108" rx="12" fill="#eef3ff" stroke="#203844"/>
+<text x="360" y="258" font-family="Arial,sans-serif" font-size="21" fill="#203844">DOCX, CSV or XLSX</text>
+<text x="360" y="286" font-family="Arial,sans-serif" font-size="16" fill="#203844">Parse paragraphs, tables, sheets</text>
+<text x="360" y="306" font-family="Arial,sans-serif" font-size="16" fill="#203844">and cell ranges directly.</text>
+<rect x="667" y="225" width="303" height="108" rx="12" fill="#f2ebff" stroke="#203844"/>
+<text x="683" y="258" font-family="Arial,sans-serif" font-size="21" fill="#203844">Unrecognized layout</text>
+<text x="683" y="286" font-family="Arial,sans-serif" font-size="16" fill="#203844">Pi selects an extraction skill or</text>
+<text x="683" y="306" font-family="Arial,sans-serif" font-size="16" fill="#203844">flags the file for review.</text>
+<polyline points="171,333 171,366" fill="none" stroke="#203844" stroke-width="1.6" marker-end="url(#arrow)"/>
+<polyline points="495,333 495,366" fill="none" stroke="#203844" stroke-width="1.6" marker-end="url(#arrow)"/>
+<polyline points="818,333 818,366" fill="none" stroke="#203844" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="20" y="374" width="950" height="90" rx="12" fill="#d8f4ea" stroke="#203844"/>
+<text x="36" y="407" font-family="Arial,sans-serif" font-size="21" fill="#203844">One private Markdown extract per document</text>
+<text x="36" y="435" font-family="Arial,sans-serif" font-size="16" fill="#203844">Keep tables and source locations (page, section or cell range). Raw extract storage is an open decision.</text>
+<polyline points="490,464 490,492" fill="none" stroke="#203844" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="20" y="499" width="950" height="80" rx="12" fill="#f5f2e4" stroke="#203844"/>
+<text x="36" y="532" font-family="Arial,sans-serif" font-size="21" fill="#203844">Batch orchestrator</text>
+<text x="36" y="560" font-family="Arial,sans-serif" font-size="16" fill="#203844">Wait for all expected extracts. Surface failed documents before requesting a merge.</text>
+<polyline points="245,579 245,611" fill="none" stroke="#203844" stroke-width="1.6" marker-end="url(#arrow)"/>
+<polyline points="740,579 740,611" fill="none" stroke="#203844" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="20" y="618" width="461" height="99" rx="12" fill="#edf4fc" stroke="#203844"/>
+<text x="36" y="651" font-family="Arial,sans-serif" font-size="21" fill="#203844">Create profile</text>
+<text x="36" y="679" font-family="Arial,sans-serif" font-size="16" fill="#203844">No current revision: synthesize the batch into</text>
+<text x="36" y="699" font-family="Arial,sans-serif" font-size="16" fill="#203844">one structured Markdown profile with citations.</text>
+<rect x="509" y="618" width="461" height="99" rx="12" fill="#edf4fc" stroke="#203844"/>
+<text x="525" y="651" font-family="Arial,sans-serif" font-size="21" fill="#203844">Update profile</text>
+<text x="525" y="679" font-family="Arial,sans-serif" font-size="16" fill="#203844">Current revision exists: combine user.md with new</text>
+<text x="525" y="699" font-family="Arial,sans-serif" font-size="16" fill="#203844">or changed extracts and preserve prior citations.</text>
+<polyline points="245,717 245,747" fill="none" stroke="#203844" stroke-width="1.6" marker-end="url(#arrow)"/>
+<polyline points="740,717 740,747" fill="none" stroke="#203844" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="20" y="754" width="950" height="80" rx="12" fill="#d8f4ea" stroke="#203844"/>
+<text x="36" y="787" font-family="Arial,sans-serif" font-size="21" fill="#203844">Publish user.md</text>
+<text x="36" y="815" font-family="Arial,sans-serif" font-size="16" fill="#203844">Worker validates source references and publishes one revision per job. Profile reads that revision.</text>
+<text x="20" y="879" font-family="Arial,sans-serif" font-size="18" fill="#203844">Future matching can read cited profile notes directly. A graph remains optional.</text>
+</svg>
