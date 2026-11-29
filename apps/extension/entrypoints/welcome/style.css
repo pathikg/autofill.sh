@@ -280,3 +280,81 @@ footer span {
     display: none;
   }
 }
+
+#quick-demo {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 5vw;
+  align-items: center;
+  padding: 64px 7vw;
+  background: #edf2ff;
+}
+.demo-intro h2 {
+  font-size: clamp(40px, 5vw, 70px);
+}
+.demo-intro p {
+  max-width: 32ch;
+  color: #46536a;
+}
+.sample-site {
+  border: 1px solid #cbd3e2;
+  border-radius: 16px;
+  background: white;
+  overflow: hidden;
+}
+.site-address {
+  padding: 12px 24px;
+  background: #f6f7fb;
+  color: #46536a;
+  font:
+    12px "JetBrains Mono",
+    monospace;
+}
+.sample-content {
+  padding: 22px clamp(18px, 3vw, 40px);
+}
+.sample-content h3 {
+  margin: 0 0 18px;
+  font:
+    500 30px "Playfair Display",
+    Georgia,
+    serif;
+}
+.sample-content label {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.sample-content input {
+  margin-top: 4px;
+  padding: 8px 12px;
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: #182744;
+  border: 1px solid #cad1de;
+  border-radius: 6px;
+}
+.sample-content input.filled {
+  background: #f2f5ff;
+  border-color: #859beb;
+}
+.demo-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+#quick-fill {
+  border: 0;
+  border-radius: 8px;
+  background: var(--blue);
+  color: white;
+  padding: 10px 16px;
+}
+@media (max-width: 760px) {
+  #quick-demo {
+    grid-template-columns: 1fr;
+    padding: 36px 22px;
+  }
+}

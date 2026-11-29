@@ -12,7 +12,7 @@
       >
       <nav>
         <a href="#profile-example">Profile preview</a
-        ><a href="#how">How it works</a>
+        ><a href="#quick-demo">Try Quick fill ↓</a>
       </nav>
     </header>
     <main id="top">
@@ -53,6 +53,25 @@
               services.
             </p>
             <div class="citation" id="sheet-source">↳ Résumé.pdf · page 1</div>
+          </div>
+        </div>
+      </section>
+      <section id="quick-demo" aria-labelledby="demo-title">
+        <div class="demo-intro">
+          <h2 id="demo-title">Try Quick fill.</h2>
+          <p>Use Avery’s sample profile to fill out this event registration.</p>
+        </div>
+        <div class="sample-site">
+          <div class="site-address">designclub.example / register</div>
+          <div class="sample-content">
+            <h3>Design Club meetup</h3>
+            <label>Full name<input readonly data-sample="Avery Morgan" /></label>
+            <label>Email<input readonly data-sample="avery@example.com" /></label>
+            <label>Job title<input readonly data-sample="Product designer" /></label>
+            <div class="demo-controls">
+              <button type="button" id="quick-fill">Quick fill</button>
+              <span id="fill-status" role="status"></span>
+            </div>
           </div>
         </div>
       </section>
