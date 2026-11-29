@@ -36,55 +36,73 @@ function preview(isSource: boolean) {
 notes.addEventListener("click", () => preview(false));
 source.addEventListener("click", () => preview(true));
 
-const quickFill = getTab("quick-fill");
-const fields = document.querySelectorAll<HTMLInputElement>("#quick-demo input");
-const fillStatus = document.getElementById("fill-status");
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const wait = (ms: number) =>
-  new Promise((resolve) => window.setTimeout(resolve, ms));
-
-async function playQuickFill() {
-  if (!fillStatus || quickFill.disabled) return;
-  observer.disconnect();
-  quickFill.disabled = true;
-  quickFill.textContent = "Quick fill";
-  fillStatus.textContent = "";
-  for (const field of fields) {
-    field.value = "";
-    field.classList.remove("filled");
-  }
-  if (!reducedMotion.matches) {
-    quickFill.classList.add("demo-click");
-    await wait(850);
-    quickFill.classList.remove("demo-click");
-  }
-  fillStatus.textContent = "Filling…";
-  for (const field of fields) {
-    const value = field.dataset.sample ?? "";
-    field.classList.add("filled");
-    if (!reducedMotion.matches) {
-      field.classList.add("writing");
-      for (const letter of value) {
-        if (reducedMotion.matches) break;
-        field.value += letter;
-        await wait(28);
-      }
-      field.classList.remove("writing");
-    }
-    field.value = value;
-  }
-  fillStatus.textContent = `${fields.length} fields filled.`;
-  quickFill.textContent = "Replay Quick fill";
-  quickFill.disabled = false;
-}
-
-const observer = new IntersectionObserver(
-  (entries) => {
-    if (entries.some((entry) => entry.intersectionRatio >= 0.5))
-      void playQuickFill();
-  },
-  { threshold: 0.5 },
+const stage = document.querySelector<HTMLElement>("#quick-demo");
+const groups = document.querySelectorAll<HTMLFieldSetElement>(
+  "#quick-demo fieldset",
 );
-const sampleSite = quickFill.closest(".sample-site");
-if (sampleSite) observer.observe(sampleSite);
-quickFill.addEventListener("click", playQuickFill);
+const sources = document.querySelectorAll<HTMLElement>(".source-groups span");
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function playQuickFill(stage: HTMLElement) {
+  const fields = stage.querySelectorAll<HTMLInputElement>("input");
+  const status = stage.querySelector<HTMLElement>("#fill-status");
+  let filled = 0;
+  stage.classList.add("playing");
+  for (const [index, group] of groups.entries()) {
+    const source = sources.item(index);
+    source.classList.add("active");
+    group.classList.add("receiving");
+    if (!reduced.matches) {
+      const origin = source.getBoundingClientRect();
+      const dest = group.getBoundingClientRect();
+      const box = stage.getBoundingClientRect();
+      const chip = document.createElement("span");
+      chip.className = "flying-chip";
+      chip.setAttribute("aria-hidden", "true");
+      chip.textContent = source.textContent;
+      chip.style.left = `${origin.left - box.left}px`;
+      chip.style.top = `${origin.top - box.top}px`;
+      stage.append(chip);
+      const dx = dest.left - origin.left + 10;
+      const dy = dest.top - origin.top;
+      const flight = chip.animate(
+        [
+          { transform: "translate(0,0)", opacity: 0 },
+          {
+            transform: `translate(${dx * 0.45}px,${dy * 0.45 - 24}px)`,
+            opacity: 1,
+            offset: 0.45,
+          },
+          { transform: `translate(${dx}px,${dy}px) scale(.85)`, opacity: 0 },
+        ],
+        { duration: 480, easing: "ease-in-out" },
+      );
+      await flight.finished;
+      chip.remove();
+    }
+    for (const field of group.querySelectorAll("input")) {
+      field.value = field.dataset.sample ?? "";
+      field.classList.add("filled");
+      stage.style.setProperty("--progress", String(++filled / fields.length));
+      if (!reduced.matches) await wait(100);
+    }
+    group.classList.remove("receiving");
+    source.classList.remove("active");
+    source.classList.add("sent");
+  }
+  if (status) status.textContent = `${filled} fields filled.`;
+  stage.classList.remove("playing");
+}
+if (stage) {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        void playQuickFill(stage);
+      }
+    },
+    { threshold: 0.25 },
+  );
+  observer.observe(stage.querySelector(".sample-site") ?? stage);
+}

@@ -58,20 +58,23 @@
       </section>
       <section id="quick-demo" aria-labelledby="demo-title">
         <div class="demo-intro">
-          <h2 id="demo-title">See Quick fill in action.</h2>
-          <p>Watch Avery’s profile fill a meetup registration in a few seconds.</p>
+          <h2 id="demo-title">One profile.<br /><em>Twelve fields.</em></h2>
+          <p>Follow Avery’s details into a conference registration.</p>
+          <div class="source-pass">
+            <div class="pass-name"><span aria-hidden="true">AM</span><div><strong>Avery Morgan</strong><small>Sample profile</small></div></div>
+            <div class="source-groups"><span>Contact</span><span>Work</span><span>Address</span><span>Event</span></div>
+          </div>
         </div>
         <div class="sample-site">
-          <div class="site-address">designclub.example / register</div>
+          <div class="site-address"><i aria-hidden="true"></i> designclub.example / register</div>
           <div class="sample-content">
-            <h3>Design Club meetup</h3>
-            <label>Full name<input readonly data-sample="Avery Morgan" /></label>
-            <label>Email<input readonly data-sample="avery@example.com" /></label>
-            <label>Job title<input readonly data-sample="Product designer" /></label>
-            <div class="demo-controls">
-              <button type="button" id="quick-fill">Quick fill</button>
-              <span id="fill-status" role="status"></span>
-            </div>
+            <div class="demo-heading"><h3>Design Club Conference</h3><span id="quick-fill">Quick fill</span></div>
+            <fieldset><legend>Contact</legend><label>First name<input readonly tabindex="-1" data-sample="Avery" /></label><label>Last name<input readonly tabindex="-1" data-sample="Morgan" /></label><label>Email<input readonly tabindex="-1" data-sample="avery@example.com" /></label></fieldset>
+            <fieldset><legend>Work</legend><label>Job title<input readonly tabindex="-1" data-sample="Product designer" /></label><label>Company<input readonly tabindex="-1" data-sample="Fern Studio" /></label><label>Team<input readonly tabindex="-1" data-sample="Design" /></label></fieldset>
+            <fieldset><legend>Address</legend><label>City<input readonly tabindex="-1" data-sample="Portland" /></label><label>State<input readonly tabindex="-1" data-sample="Oregon" /></label><label>Country<input readonly tabindex="-1" data-sample="United States" /></label></fieldset>
+            <fieldset><legend>Event</legend><label>Pass type<input readonly tabindex="-1" data-sample="Full conference" /></label><label>Session track<input readonly tabindex="-1" data-sample="Creative tools" /></label><label>Dietary preference<input readonly tabindex="-1" data-sample="Vegetarian" /></label></fieldset>
+            <div class="fill-meter" aria-hidden="true"><i></i></div>
+            <span id="fill-status" role="status"></span>
           </div>
         </div>
       </section>
