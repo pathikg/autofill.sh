@@ -137,7 +137,7 @@ if (stage) {
 const documents =
   document.querySelectorAll<HTMLButtonElement>("[data-document]");
 const mapDetails = document.querySelectorAll("#profile-map [data-source]");
-function highlightDocument(button: HTMLButtonElement) {
+function highlightDocument(button: HTMLButtonElement, announce: boolean) {
   const facts: string[] = [];
   for (const card of documents)
     card.setAttribute("aria-pressed", String(card === button));
@@ -152,9 +152,48 @@ function highlightDocument(button: HTMLButtonElement) {
     }
   }
   const summary = document.getElementById("document-summary");
-  if (summary) summary.textContent = facts.join(". ");
+  if (summary) summary.textContent = announce ? facts.join(". ") : "";
 }
-for (const card of documents) {
-  card.addEventListener("click", () => highlightDocument(card));
-  if (card.getAttribute("aria-pressed") === "true") highlightDocument(card);
+const sourcePanel = document.querySelector<HTMLElement>(".document-sources");
+const documentSection = document.getElementById("how");
+if (sourcePanel && documentSection && documents.length) {
+  let selected = 0;
+  let visible = false;
+  let timer: number | undefined;
+  function schedule() {
+    window.clearTimeout(timer);
+    if (
+      !visible ||
+      document.hidden ||
+      reduced.matches ||
+      sourcePanel?.matches(":hover, :focus-within")
+    )
+      return;
+    timer = window.setTimeout(() => {
+      selected = (selected + 1) % documents.length;
+      highlightDocument(documents.item(selected), false);
+      schedule();
+    }, 3200);
+  }
+  for (const [index, card] of documents.entries()) {
+    card.addEventListener("click", () => {
+      selected = index;
+      highlightDocument(card, true);
+      schedule();
+    });
+  }
+  highlightDocument(documents.item(selected), false);
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      visible = (entry?.intersectionRatio ?? 0) >= 0.25;
+      schedule();
+    },
+    { threshold: 0.25 },
+  );
+  observer.observe(documentSection);
+  for (const event of ["pointerenter", "pointerleave", "focusin"])
+    sourcePanel.addEventListener(event, schedule);
+  sourcePanel.addEventListener("focusout", () => queueMicrotask(schedule));
+  reduced.addEventListener("change", schedule);
+  document.addEventListener("visibilitychange", schedule);
 }

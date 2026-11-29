@@ -242,6 +242,16 @@ footer span {
   }
 }
 
+#quick-demo,
+#how {
+  --paper: #fbfaf6;
+  --surface: #fffefa;
+  --rule: #d8dcd6;
+  --leaf: #416856;
+  --selected: #eaf1e9;
+  background: var(--paper);
+  color: #202b31;
+}
 #quick-demo {
   --sage: #dae9df;
   display: grid;
@@ -249,8 +259,6 @@ footer span {
   align-items: center;
   gap: 5vw;
   padding: clamp(38px, 6vw, 94px) 7vw;
-  background: #f6f5ef;
-  color: #202b31;
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -264,7 +272,7 @@ footer span {
   margin: 0;
 }
 .demo-intro h2 em {
-  color: #416856;
+  color: var(--leaf);
 }
 .demo-intro p {
   max-width: 33ch;
@@ -275,8 +283,8 @@ footer span {
   width: fit-content;
   max-width: 100%;
   padding: 18px;
-  background: #fbfaf6;
-  border: 1px solid #d4d9d2;
+  background: var(--paper);
+  border: 1px solid var(--rule);
   border-radius: 16px;
 }
 .pass-name {
@@ -320,10 +328,10 @@ footer span {
 .flying-chip {
   background: var(--sage);
   color: #163737;
-  border-color: #416856;
+  border-color: var(--leaf);
 }
 .source-groups .sent {
-  color: #416856;
+  color: var(--leaf);
   border-color: #c3d4c8;
 }
 .flying-chip {
@@ -334,7 +342,7 @@ footer span {
 .sample-site {
   border: 1px solid #d3d8d3;
   border-radius: 17px;
-  background: #fff;
+  background: var(--surface);
   color: #172437;
   overflow: hidden;
   box-shadow: 0 8px 24px #22342609;
@@ -495,7 +503,7 @@ footer span {
   margin: 0;
 }
 #document-title em {
-  color: #416856;
+  color: var(--leaf);
 }
 .document-sources p {
   color: #52605b;
@@ -508,15 +516,15 @@ footer span {
   gap: 14px;
   text-align: left;
   padding: 12px 16px;
-  background: white;
+  background: var(--surface);
   color: #263631;
-  border: 1px solid #d5dcd6;
+  border: 1px solid var(--rule);
   border-radius: 10px;
   margin: 8px 0;
 }
 .document-sources button[aria-pressed="true"] {
   border-color: #71917c;
-  background: #eef3ec;
+  background: var(--selected);
 }
 .document-sources small,
 .fact-node small {
@@ -569,7 +577,7 @@ footer span {
   text-align: center;
   font-size: 14px;
   color: #1d3c2a;
-  background: #fbfaf6;
+  background: var(--paper);
   padding: 6px;
 }
 .person-node span {
@@ -587,14 +595,14 @@ footer span {
   width: fit-content;
   max-width: 100%;
   padding: 8px clamp(7px, 1vw, 16px);
-  border: 1px solid #d7ddd7;
+  border: 1px solid var(--rule);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
   font-size: clamp(12px, 1.2vw, 16px);
   line-height: 1.35;
 }
 .fact-node.selected {
-  background: #edf4ec;
+  background: var(--selected);
   border-color: #799983;
 }
 .fact-node:nth-of-type(2) {
@@ -630,5 +638,19 @@ footer span {
   }
   .document-sources button {
     max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #profile-map line {
+    transition:
+      stroke 0.45s,
+      stroke-width 0.45s;
+  }
+  .fact-node,
+  .document-sources button {
+    transition:
+      background-color 0.45s,
+      border-color 0.45s;
   }
 }
