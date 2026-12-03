@@ -53,3 +53,5 @@ Normalize UUIDs before comparison and use the same validation for the stored and
 - Start two updates from the same base. Assert that the losing attempt cannot publish against that base. Expire the lease while a worker waits on a lock and assert it cannot advance the pointer.
 - Stage an R2 object and fail before the Postgres commit. Assert that Fill still sees the previous revision and the retry can publish once.
 - Submit two competing explicit changes from the same reviewed revision. The second requires a fresh review and cannot overwrite the first silently.
+
+A PDF job can finish with `{"kind":"no_change"}` when Pi finds no useful new profile facts. The worker checks the lease, deadline and base revision. It completes the job without writing an R2 object or advancing the revision. Redelivery skips the completed job.

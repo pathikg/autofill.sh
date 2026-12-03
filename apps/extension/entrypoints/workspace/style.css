@@ -386,3 +386,13 @@ dd {
     transform: rotate(360deg);
   }
 }
+
+#source-preview iframe {
+  width: 100%;
+  height: clamp(320px, 58vh, 780px);
+  border: 0;
+}
+#source-preview pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

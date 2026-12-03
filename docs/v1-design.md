@@ -30,6 +30,8 @@ The original Shared Pi service drawing from Obsidian shows two uses for Pi. PDF 
 4. The worker checks the proposal against the source pages and base revision before publishing. The extension polls the existing workspace endpoint every four seconds. Both workspace and job-detail responses expose the current stage for an active job. Step numbers represent loading, extraction, analysis, and publication. A late or unavailable activity label leaves the stage text visible.
 5. The extension polls the API and resumes status checks after reopening. At one minute, show **Still processing**. A job becomes failed on a terminal error, retry exhaustion, or its deadline. The worker checks its lease and deadline before saving results.
 
+Source Desk starts the workspace and notes reads together. The open tab reuses its rendered profile and refreshes it when a job completes. Citations resolve by document ID and page, including for older revisions. Selecting a source calls `GET /uploads/{id}/preview`. The API checks the signed-in owner and ready status before signing a two-minute GET for that R2 object. The extension displays PDF pages or text from TXT and DOCX files.
+
 ## Saved info and chat
 
 - `user.md` holds reusable notes with sources, dates, and labels where available. Start with names, emails, phone numbers, and addresses. Preserve conflicting evidence when its meaning is unclear.

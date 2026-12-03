@@ -107,6 +107,17 @@ export function createPdfPublisher(
           (label) => report("analyzing", label),
         )
       ).trim();
+      if (additions === "NO_USEFUL_FACTS") {
+        const finished = await db.query(
+          `update autofill.ingestion_jobs set status='complete',lease_id=null,lease_until=null,result=$3
+           where id=$1 and lease_id=$2 and status='processing' and least(deadline_at,lease_until)>clock_timestamp()
+           and exists(select 1 from autofill.profiles where user_id=$4 and current_revision_id=$5)`,
+          [jobId, lease, { kind: "no_change" }, source.user_id, source.parent],
+        );
+        if (!finished.rowCount)
+          throw new Error("Profile or ingestion lease changed");
+        return true;
+      }
       const citations = new Set(
         pages.map((page) => `[${source.document_id}, p. ${page.number}]`),
       );
@@ -118,9 +129,11 @@ export function createPdfPublisher(
         !additions ||
         additions.length > 24000 ||
         !bullets.every(
-          (line) =>
-            line.startsWith("- ") &&
-            citations.has(line.slice(line.lastIndexOf("["))),
+          (line, index) =>
+            (/^## [A-Za-z][A-Za-z &-]{0,59}$/.test(line) &&
+              bullets[index + 1]?.startsWith("- ")) ||
+            (line.startsWith("- ") &&
+              citations.has(line.slice(line.lastIndexOf("[")))),
         )
       )
         throw new Error("Missing page evidence in Pi response");
