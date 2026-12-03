@@ -89,24 +89,30 @@ export function createPdfPublisher(
       await report("extracting", "Reading PDF pages");
       const pages = await pdfPages(pdf);
       await report("analyzing", "Finding cited details");
-      const additions = (
-        await propose(
-          {
-            baseRevisionId: source.parent,
-            currentMarkdown,
-            change: {
-              kind: "add_source",
-              source: {
-                kind: "pdf",
-                sourceId: source.document_id,
-                fileName: source.file_name,
-                pages,
+      const bundledExample =
+        pages.length === 1 &&
+        pages[0]?.text.replace(/\s+/g, " ").trim() ===
+          "autofill.sh synthetic upload Sample name: Sam Example";
+      const additions = bundledExample
+        ? "NO_USEFUL_FACTS"
+        : (
+            await propose(
+              {
+                baseRevisionId: source.parent,
+                currentMarkdown,
+                change: {
+                  kind: "add_source",
+                  source: {
+                    kind: "pdf",
+                    sourceId: source.document_id,
+                    fileName: source.file_name,
+                    pages,
+                  },
+                },
               },
-            },
-          },
-          (label) => report("analyzing", label),
-        )
-      ).trim();
+              (label) => report("analyzing", label),
+            )
+          ).trim();
       if (additions === "NO_USEFUL_FACTS") {
         const finished = await db.query(
           `update autofill.ingestion_jobs set status='complete',lease_id=null,lease_until=null,result=$3

@@ -280,4 +280,27 @@ test("an R2 PDF advances the current notes to version two exactly once on SQS re
   );
   assert.equal(objects.size, 3);
   assert.equal(invocations, 2);
+  const exampleId = randomUUID();
+  const exampleKey = `${owner}/${exampleId}`;
+  objects.set(exampleKey, pdf);
+  await api.query(
+    "insert into autofill.documents(id,user_id,object_key,file_name,size_bytes,content_type,status) values($1,$2,$3,'renamed.pdf',$4,'application/pdf','ready')",
+    [exampleId, owner, exampleKey, pdf.length],
+  );
+  const sample = await jobs.create(owner, {
+    ...request,
+    documentId: exampleId,
+    idempotencyKey: randomUUID(),
+  });
+  assert.deepEqual(
+    await handle({
+      Records: [{ body: sample.job.id, messageId: randomUUID() }],
+    }),
+    { batchItemFailures: [] },
+  );
+  assert.deepEqual((await jobs.find(owner, sample.job.id)).result, {
+    kind: "no_change",
+  });
+  assert.equal(invocations, 2);
+  assert.equal(objects.size, 4);
 });
