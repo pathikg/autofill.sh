@@ -42,7 +42,85 @@ let onboardingAttempt:
   | { submitted: string; idempotencyKey: string }
   | undefined;
 let pollFailed = false;
-let selectedPanel = "uploads";
+let selectedSource: string | undefined;
+let notesStatus = "";
+const sourceFacts = new Map<string, string[]>();
+
+function toggleSources(open: boolean) {
+  element("uploads").parentElement?.classList.toggle("sources-open", open);
+  element("mobile-sources").setAttribute("aria-expanded", String(open));
+}
+element("mobile-sources").addEventListener("click", () =>
+  toggleSources(
+    element("mobile-sources").getAttribute("aria-expanded") !== "true",
+  ),
+);
+
+function refreshSourceDetail() {
+  const list = element("cited-details");
+  list.replaceChildren();
+  for (const fact of sourceFacts.get(selectedSource ?? "") ?? [])
+    appendItem(list, fact);
+  if (!list.children.length)
+    appendItem(
+      list,
+      notesStatus ||
+        "No cited details from this document in the current profile.",
+    );
+}
+function markSource() {
+  for (const button of document.querySelectorAll<HTMLButtonElement>(
+    "[data-source]",
+  )) {
+    button.setAttribute(
+      "aria-current",
+      String(button.dataset.source === selectedSource),
+    );
+  }
+}
+function openSource(id: string) {
+  const upload = current?.uploads.find((entry) => entry.id === id);
+  showPanel("source-detail");
+  selectedSource = id;
+  element("source-title").textContent =
+    upload?.fileName ?? "Onboarding details";
+  element("basics-detail").hidden = Boolean(upload);
+  element("document-detail").hidden = !upload;
+  markSource();
+  refreshSourceDetail();
+  element("source-title").focus();
+}
+element("basics-source").dataset.source = "basics";
+element("basics-source").addEventListener("click", () => openSource("basics"));
+
+// The publisher ends each PDF-derived bullet with [document UUID, p. N].
+function linkCitations(target: HTMLElement) {
+  const uploads = new Map(
+    current?.uploads.map((upload) => [upload.id, upload]),
+  );
+  for (const item of target.querySelectorAll("li")) {
+    const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
+    let last: Node | null = null;
+    while (walker.nextNode()) last = walker.currentNode;
+    const text = last?.textContent ?? "";
+    const match = /\[([0-9a-f-]{36}), p\. ([1-9]\d*)\]\s*$/i.exec(text);
+    if (!match?.[1] || !last?.parentNode) continue;
+    const upload = uploads.get(match[1]);
+    if (!upload) continue;
+    const page = match[2];
+    last.textContent = text.slice(0, match.index);
+    const fact = item.textContent?.trim() ?? "";
+    const facts = sourceFacts.get(upload.id) ?? [];
+    facts.push(`${fact} · Page ${page}`);
+    sourceFacts.set(upload.id, facts);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "citation";
+    button.textContent = `${upload.fileName} · p. ${page}`;
+    button.addEventListener("click", () => openSource(upload.id));
+    last.parentNode.insertBefore(button, last.nextSibling);
+  }
+}
 
 const markdown = new MarkdownIt({ html: false, linkify: false }).disable([
   "image",
@@ -53,24 +131,35 @@ let notesRequest = 0;
 async function loadNotes() {
   const request = ++notesRequest;
   const target = element("published-notes");
-  target.textContent = "Loading profile notes…";
+  sourceFacts.clear();
+  notesStatus = "Loading profile notes…";
+  refreshSourceDetail();
+  target.textContent = notesStatus;
   element("revision").textContent = "";
   try {
     const notes = await workspaceApi.notes();
     if (request !== notesRequest) return;
+    notesStatus = "";
     if (notes) {
       target.innerHTML = markdown.render(notes.markdown);
+      linkCitations(target);
       element("revision").textContent = `user.md · v${notes.version}`;
       if (notes.markdown.trim() === "# Profile notes")
         target.append("Upload a PDF to add details to your profile.");
     } else target.textContent = "You don’t have published profile notes yet.";
   } catch (error) {
-    if (request === notesRequest) target.textContent = describeError(error);
+    if (request !== notesRequest) return;
+    notesStatus = describeError(error);
+    target.textContent = notesStatus;
   }
+  refreshSourceDetail();
 }
 function showPanel(id: string) {
+  toggleSources(false);
+  selectedSource = undefined;
+  markSource();
+  element("source-detail").hidden = id !== "source-detail";
   if (id === "saved-info") void loadNotes();
-  selectedPanel = id;
   for (const button of document.querySelectorAll<HTMLButtonElement>(
     "[data-panel]",
   )) {
@@ -84,7 +173,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>(
   "[data-panel]",
 )) {
   button.addEventListener("click", () =>
-    showPanel(button.dataset.panel ?? "uploads"),
+    showPanel(button.dataset.panel ?? "saved-info"),
   );
 }
 
@@ -130,21 +219,24 @@ function render(data: Workspace) {
   const previous = current;
   current = data;
   if (
-    selectedPanel === "saved-info" &&
-    data.uploads.some(
-      (upload) =>
-        upload.job?.status === "complete" &&
-        !previous?.uploads.some(
-          (old) =>
-            old.job?.id === upload.job?.id && old.job?.status === "complete",
-        ),
-    )
+    data.profile &&
+    (!previous?.profile ||
+      data.uploads.some(
+        (upload) =>
+          upload.job?.status === "complete" &&
+          !previous?.uploads.some(
+            (old) =>
+              old.job?.id === upload.job?.id && old.job?.status === "complete",
+          ),
+      ))
   )
     void loadNotes();
   onboarding.hidden = Boolean(data.profile) && !editing;
   content.hidden = !onboarding.hidden;
 
   const uploadList = element("upload-list");
+  element("profile-name").textContent =
+    data.profile?.fullName || "Your profile";
   const profileList = element("profile-list");
   const resultList = element("result-list");
   uploadList.replaceChildren();
@@ -154,12 +246,19 @@ function render(data: Workspace) {
   if (!data.uploads.length)
     appendItem(uploadList, "Your uploads will appear here.");
   for (const upload of data.uploads) {
-    const item = appendItem(
-      uploadList,
-      `${upload.fileName} · ${describeUpload(upload)}`,
-    );
-    if (upload.job?.status === "processing")
-      item.classList.add("processing-upload");
+    const item = appendItem(uploadList, "");
+    const source = document.createElement("button");
+    source.type = "button";
+    source.className = "source";
+    source.dataset.source = upload.id;
+    source.setAttribute("aria-current", String(selectedSource === upload.id));
+    source.textContent = upload.fileName;
+    const status = document.createElement("small");
+    status.textContent = describeUpload(upload);
+    status.classList.toggle("processing", upload.job?.status === "processing");
+    source.append(status);
+    source.addEventListener("click", () => openSource(upload.id));
+    item.append(source);
     if (upload.job?.status === "complete") {
       appendItem(
         resultList,
@@ -299,7 +398,7 @@ function saveBasics(profile: OnboardingProfile) {
       onboardingAttempt = undefined;
     }
     editing = false;
-    showPanel(selectedPanel);
+    showPanel("saved-info");
     setFeedback("");
   });
 }
