@@ -396,3 +396,21 @@ dd {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+#viewer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+#viewer-controls label {
+  min-width: 0;
+  max-width: 100%;
+}
+#viewer-controls select,
+#viewer-controls input {
+  max-width: 100%;
+}
+.sections {
+  flex-wrap: wrap;
+}

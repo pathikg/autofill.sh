@@ -87,32 +87,50 @@ function closePreview() {
   objectUrl = undefined;
 }
 
-async function previewSource(id: string, page: number) {
+async function fetchSavedSource(id: string) {
+  const ticket = await workspaceApi.preview(id);
+  const url = new URL(ticket.url);
+  if (url.origin !== r2Origin || url.username || url.password)
+    throw new Error("Unexpected source location.");
+  const response = await fetch(url, {
+    credentials: "omit",
+    redirect: "error",
+    cache: "no-store",
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!response.ok) throw new Error("Couldn’t read this source.");
+  return {
+    blob: await response.blob(),
+    fileName: ticket.fileName,
+    contentType: ticket.contentType,
+  };
+}
+
+function localSource(file: File) {
+  const ext = file.name.split(".").pop()?.toLowerCase();
+  if (ext !== "pdf" && ext !== "txt" && ext !== "docx")
+    throw new Error("Choose a PDF, DOCX, or TXT file.");
+  return {
+    blob: file,
+    fileName: file.name,
+    contentType: documentContentTypes[ext === "txt" ? "text" : ext],
+  };
+}
+async function previewSource(id: string | File, page: number) {
   const request = previewRequest;
   const target = element("source-preview");
   target.textContent = "Opening source…";
   try {
-    const ticket = await workspaceApi.preview(id);
-    const url = new URL(ticket.url);
-    if (url.origin !== r2Origin || url.username || url.password)
-      throw new Error("Unexpected source location.");
-    if (request !== previewRequest) return;
-    const response = await fetch(url, {
-      credentials: "omit",
-      redirect: "error",
-      cache: "no-store",
-      signal: AbortSignal.timeout(30000),
-    });
-    if (!response.ok) throw new Error("Couldn’t read this source.");
-    const blob = await response.blob();
+    const { blob, fileName, contentType } =
+      typeof id === "string" ? await fetchSavedSource(id) : localSource(id);
     if (blob.size > maxUploadBytes)
       throw new Error("Source exceeds the preview limit.");
-    const isPdf = ticket.contentType === "application/pdf";
+    const isPdf = contentType === "application/pdf";
     if (isPdf && !(await blob.slice(0, 1024).text()).includes("%PDF-"))
       throw new Error("The file could not be read as a PDF.");
 
     if (request !== previewRequest) return;
-    element("source-title").textContent = ticket.fileName;
+    element("source-title").textContent = fileName;
     objectUrl = URL.createObjectURL(
       blob.slice(
         0,
@@ -123,19 +141,19 @@ async function previewSource(id: string, page: number) {
     target.replaceChildren();
     const download = document.createElement("a");
     download.href = objectUrl;
-    download.download = ticket.fileName;
+    download.download = fileName;
     download.textContent = "Download original";
     target.append(download);
     if (isPdf) {
       const viewer = document.createElement("iframe");
-      viewer.title = ticket.fileName;
+      viewer.title = fileName;
       viewer.src = `${objectUrl}#page=${page}`;
       target.prepend(viewer);
     } else {
       let plain: string;
       try {
         plain =
-          ticket.contentType === documentContentTypes.docx
+          contentType === documentContentTypes.docx
             ? await (await import("../../features/uploads/docx-text")).docxText(
                 blob,
               )
@@ -154,10 +172,40 @@ async function previewSource(id: string, page: number) {
   }
 }
 
+const viewerSelect =
+  document.querySelector<HTMLSelectElement>("#viewer-source")!;
+const localInput = document.querySelector<HTMLInputElement>("#viewer-file")!;
+function openViewer() {
+  history.replaceState(null, "", "#viewer");
+  showPanel("source-detail");
+  element("viewer-controls").hidden = false;
+  viewerSelect.value = "";
+  localInput.value = "";
+  element("source-title").textContent = "File viewer";
+  element("basics-detail").hidden = true;
+  element("document-detail").hidden = false;
+  element("source-facts").hidden = true;
+}
+viewerSelect.addEventListener("change", () => {
+  history.replaceState(null, "", location.pathname);
+  if (viewerSelect.value) openSource(viewerSelect.value);
+  else openViewer();
+});
+localInput.addEventListener("change", () => {
+  const file = localInput.files?.[0];
+  if (!file) return;
+  openViewer();
+  element("source-title").textContent = file.name;
+  void previewSource(file, 1);
+});
 function openSource(id: string, page = 1) {
   const upload = current?.uploads.find((entry) => entry.id === id);
   showPanel("source-detail");
   selectedSource = id;
+  viewerSelect.value = id;
+  localInput.value = "";
+  element("viewer-controls").hidden = id === "basics";
+  element("source-facts").hidden = false;
   element("source-title").textContent =
     upload?.fileName ??
     (id === "basics" ? "Onboarding details" : "Source document");
@@ -286,7 +334,9 @@ for (const button of document.querySelectorAll<HTMLButtonElement>(
   "[data-panel]",
 )) {
   button.addEventListener("click", () =>
-    showPanel(button.dataset.panel ?? "saved-info"),
+    button.dataset.panel === "source-detail"
+      ? openViewer()
+      : showPanel(button.dataset.panel ?? "saved-info"),
   );
 }
 
@@ -331,6 +381,13 @@ function describeUpload(upload: Workspace["uploads"][number]) {
 function render(data: Workspace) {
   const previous = current;
   current = data;
+  viewerSelect.replaceChildren(
+    new Option("Choose a document", ""),
+    ...data.uploads
+      .filter((upload) => upload.status === "ready")
+      .map((upload) => new Option(upload.fileName, upload.id)),
+  );
+  viewerSelect.value = selectedSource ?? "";
   if (
     data.profile &&
     (!previous?.profile ||
@@ -619,7 +676,8 @@ element("sample-pdf").addEventListener("click", () => {
 
 function followCitation() {
   const match = /^#source\/([0-9a-f-]{36})\/([1-9]\d*)$/i.exec(location.hash);
-  if (match?.[1]) openSource(match[1], Number(match[2]));
+  if (location.hash === "#viewer") openViewer();
+  else if (match?.[1]) openSource(match[1], Number(match[2]));
   else if (current?.profile) showPanel("saved-info");
 }
 window.addEventListener("hashchange", followCitation);
