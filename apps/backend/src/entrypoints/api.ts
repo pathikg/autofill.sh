@@ -27,6 +27,7 @@ type ApiEvent = Pick<
 };
 const uuidPath = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const completePath = new RegExp(`^/uploads/(${uuidPath})/complete$`, "i");
+const previewPath = new RegExp(`^/uploads/(${uuidPath})/preview$`, "i");
 const jobPath = new RegExp(`^/ingestion-jobs/(${uuidPath})$`, "i");
 
 interface ApiDependencies {
@@ -111,6 +112,18 @@ export function createApiHandler(dependencies: ApiDependencies) {
           documentId: id,
           uploadUrl,
           headers: { "content-type": upload.contentType, "if-none-match": "*" },
+        });
+      }
+
+      const previewId = previewPath.exec(path)?.[1];
+      if (method === "GET" && previewId) {
+        const upload = await documents.find(userId, previewId);
+        if (upload?.status !== "ready")
+          return problem(404, "Verified source not found.");
+        return reply(200, {
+          url: await objects.signRead(upload.objectKey),
+          contentType: upload.contentType,
+          fileName: upload.fileName,
         });
       }
 

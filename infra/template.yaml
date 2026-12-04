@@ -96,6 +96,12 @@ Resources:
             ApiId: !Ref UploadApi
             Path: /uploads
             Method: POST
+        PreviewUpload:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref UploadApi
+            Path: /uploads/{id}/preview
+            Method: GET
         CompleteUpload:
           Type: HttpApi
           Properties:

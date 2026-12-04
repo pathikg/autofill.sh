@@ -18,6 +18,12 @@ export const uploadRequest = z
   .strict();
 export type UploadRequest = z.infer<typeof uploadRequest>;
 
+export const sourcePreview = z.object({
+  url: z.url(),
+  fileName: z.string(),
+  contentType: z.string(),
+});
+
 export const uploadTicket = z.object({
   documentId: z.uuid(),
   uploadUrl: z.url(),
@@ -69,6 +75,7 @@ export const ingestionJob = z.discriminatedUnion("status", [
     status: z.literal("complete"),
     result: z.discriminatedUnion("kind", [
       fixtureResult,
+      z.object({ kind: z.literal("no_change") }),
       z.object({
         kind: z.literal("profile_revision"),
         revisionId: z.uuid(),

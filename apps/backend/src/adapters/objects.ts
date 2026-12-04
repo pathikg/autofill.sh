@@ -46,6 +46,13 @@ export function createObjectStorage(config: {
         { abortSignal: AbortSignal.timeout(5_000) },
       );
     },
+    signRead(objectKey: string) {
+      return getSignedUrl(
+        client,
+        new GetObjectCommand({ Bucket: config.bucket, Key: objectKey }),
+        { expiresIn: 120 },
+      );
+    },
     signPut(upload: UploadRecord): Promise<string> {
       return getSignedUrl(
         client,

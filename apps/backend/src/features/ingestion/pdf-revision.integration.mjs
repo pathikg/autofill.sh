@@ -115,7 +115,22 @@ test("an R2 PDF advances the current notes to version two exactly once on SQS re
     ),
   );
   const key = `${owner}/${documentId}`;
-  objects.set(key, pdf);
+  // Equal-width replacements preserve the PDF stream length and xref offsets.
+  const resume = Buffer.from(
+    pdf
+      .toString("latin1")
+      .replace(
+        "autofill.sh synthetic upload",
+        "Test Person: Data engineer".padEnd(28),
+      )
+      .replace(
+        "Sample name: Sam Example",
+        "Degree: BSc Mathematics".padEnd(24),
+      ),
+    "latin1",
+  );
+  assert.equal(resume.length, pdf.length);
+  objects.set(key, resume);
   await api.query(
     "insert into autofill.documents(id,user_id,object_key,file_name,size_bytes,content_type,status) values($1,$2,$3,'sample.pdf',$4,'application/pdf','ready')",
     [documentId, owner, key, pdf.length],
@@ -136,6 +151,7 @@ test("an R2 PDF advances the current notes to version two exactly once on SQS re
     ).rows[0].operation,
     "add_source",
   );
+  let emptyProposal = false;
   let calls = 0;
   let observedProgress;
   process.env.PI_MODEL_API_KEY = "test-provider-key";
@@ -143,11 +159,11 @@ test("an R2 PDF advances the current notes to version two exactly once on SQS re
     assert.equal(String(url), "https://api.openai.com/v1/responses");
     const payload = JSON.parse(init.body);
     const isLabel = payload.model === "gpt-6-luna";
-    if (!isLabel) {
+    if (!isLabel && !emptyProposal) {
       assert.equal(payload.model, "gpt-6.2-sol");
       assert.equal(payload.reasoning.effort, "medium");
       assert.match(JSON.stringify(payload.input), /Test Person/);
-      assert.match(JSON.stringify(payload.input), /Sam Example/);
+      assert.match(JSON.stringify(payload.input), /Data engineer/);
       assert.equal(payload.tools?.length ?? 0, 0);
       for (let i = 0; i < 100; i++) {
         observedProgress = (await jobs.find(owner, job.id)).progress;
@@ -169,7 +185,9 @@ test("an R2 PDF advances the current notes to version two exactly once on SQS re
     };
     const text = isLabel
       ? "Reviewing experience"
-      : `- Sample name: Sam Example [${documentId}, p. 1]`;
+      : emptyProposal
+        ? "NO_USEFUL_FACTS"
+        : `## Experience\n- Data engineer [${documentId}, p. 1]\n\n## Education\n- BSc Mathematics [${documentId}, p. 1]`;
     const events = [
       { type: "response.output_item.added", item },
       {
@@ -231,11 +249,58 @@ test("an R2 PDF advances the current notes to version two exactly once on SQS re
   assert.equal(revisions[1].producing_job_id, job.id);
   assert.match(
     objects.get(revisions[1].object_key).toString(),
-    /Test Person[\s\S]*Sam Example/,
+    /Test Person[\s\S]*## Experience[\s\S]*## Education/,
   );
   assert.equal(observedProgress?.stage, "analyzing");
   assert.equal(observedProgress.label, "Reviewing experience");
   assert.equal(invocations, 1);
   assert.equal(calls, 1);
   assert.equal(objects.size, 3);
+  emptyProposal = true;
+  const second = await jobs.create(owner, {
+    ...request,
+    idempotencyKey: randomUUID(),
+  });
+  const redelivery = {
+    Records: [{ body: second.job.id, messageId: randomUUID() }],
+  };
+  for (let attempt = 0; attempt < 2; attempt++)
+    assert.deepEqual(await handle(redelivery), { batchItemFailures: [] });
+  assert.deepEqual((await jobs.find(owner, second.job.id)).result, {
+    kind: "no_change",
+  });
+  assert.equal(
+    (
+      await admin.query(
+        "select version from autofill.profile_revisions where user_id=$1 order by version",
+        [owner],
+      )
+    ).rows.at(-1).version,
+    2,
+  );
+  assert.equal(objects.size, 3);
+  assert.equal(invocations, 2);
+  const exampleId = randomUUID();
+  const exampleKey = `${owner}/${exampleId}`;
+  objects.set(exampleKey, pdf);
+  await api.query(
+    "insert into autofill.documents(id,user_id,object_key,file_name,size_bytes,content_type,status) values($1,$2,$3,'renamed.pdf',$4,'application/pdf','ready')",
+    [exampleId, owner, exampleKey, pdf.length],
+  );
+  const sample = await jobs.create(owner, {
+    ...request,
+    documentId: exampleId,
+    idempotencyKey: randomUUID(),
+  });
+  assert.deepEqual(
+    await handle({
+      Records: [{ body: sample.job.id, messageId: randomUUID() }],
+    }),
+    { batchItemFailures: [] },
+  );
+  assert.deepEqual((await jobs.find(owner, sample.job.id)).result, {
+    kind: "no_change",
+  });
+  assert.equal(invocations, 2);
+  assert.equal(objects.size, 4);
 });

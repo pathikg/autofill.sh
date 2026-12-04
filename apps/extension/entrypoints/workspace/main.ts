@@ -3,7 +3,7 @@ import type {
   UploadRequest,
   Workspace,
 } from "@autofill-sh/contracts";
-import { maxUploadBytes } from "@autofill-sh/contracts";
+import { documentContentTypes, maxUploadBytes } from "@autofill-sh/contracts";
 import MarkdownIt from "markdown-it";
 import { parseServiceUrl } from "../../features/service-url";
 import { workspaceApi } from "../../features/uploads/workspace-api";
@@ -78,14 +78,140 @@ function markSource() {
     );
   }
 }
-function openSource(id: string) {
+let previewRequest = 0;
+let objectUrl: string | undefined;
+function closePreview() {
+  previewRequest++;
+  element("source-preview").replaceChildren();
+  if (objectUrl) URL.revokeObjectURL(objectUrl);
+  objectUrl = undefined;
+}
+
+async function fetchSavedSource(id: string) {
+  const ticket = await workspaceApi.preview(id);
+  const url = new URL(ticket.url);
+  if (url.origin !== r2Origin || url.username || url.password)
+    throw new Error("Unexpected source location.");
+  const response = await fetch(url, {
+    credentials: "omit",
+    redirect: "error",
+    cache: "no-store",
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!response.ok) throw new Error("Couldn’t read this source.");
+  return {
+    blob: await response.blob(),
+    fileName: ticket.fileName,
+    contentType: ticket.contentType,
+  };
+}
+
+function localSource(file: File) {
+  const ext = file.name.split(".").pop()?.toLowerCase();
+  if (ext !== "pdf" && ext !== "txt" && ext !== "docx")
+    throw new Error("Choose a PDF, DOCX, or TXT file.");
+  return {
+    blob: file,
+    fileName: file.name,
+    contentType: documentContentTypes[ext === "txt" ? "text" : ext],
+  };
+}
+async function previewSource(id: string | File, page: number) {
+  const request = previewRequest;
+  const target = element("source-preview");
+  target.textContent = "Opening source…";
+  try {
+    const { blob, fileName, contentType } =
+      typeof id === "string" ? await fetchSavedSource(id) : localSource(id);
+    if (blob.size > maxUploadBytes)
+      throw new Error("Source exceeds the preview limit.");
+    const isPdf = contentType === "application/pdf";
+    if (isPdf && !(await blob.slice(0, 1024).text()).includes("%PDF-"))
+      throw new Error("The file could not be read as a PDF.");
+
+    if (request !== previewRequest) return;
+    element("source-title").textContent = fileName;
+    objectUrl = URL.createObjectURL(
+      blob.slice(
+        0,
+        blob.size,
+        isPdf ? "application/pdf" : "application/octet-stream",
+      ),
+    );
+    target.replaceChildren();
+    const download = document.createElement("a");
+    download.href = objectUrl;
+    download.download = fileName;
+    download.textContent = "Download original";
+    target.append(download);
+    if (isPdf) {
+      const viewer = document.createElement("iframe");
+      viewer.title = fileName;
+      viewer.src = `${objectUrl}#page=${page}`;
+      target.prepend(viewer);
+    } else {
+      let plain: string;
+      try {
+        plain =
+          contentType === documentContentTypes.docx
+            ? await (await import("../../features/uploads/docx-text")).docxText(
+                blob,
+              )
+            : await blob.text();
+      } catch {
+        plain =
+          "A text preview is unavailable. Download the original to open it.";
+      }
+      if (request !== previewRequest) return;
+      const pre = document.createElement("pre");
+      pre.textContent = plain;
+      target.prepend(pre);
+    }
+  } catch (error) {
+    if (request === previewRequest) target.textContent = describeError(error);
+  }
+}
+
+const viewerSelect =
+  document.querySelector<HTMLSelectElement>("#viewer-source")!;
+const localInput = document.querySelector<HTMLInputElement>("#viewer-file")!;
+function openViewer() {
+  history.replaceState(null, "", "#viewer");
+  showPanel("source-detail");
+  element("viewer-controls").hidden = false;
+  viewerSelect.value = "";
+  localInput.value = "";
+  element("source-title").textContent = "File viewer";
+  element("basics-detail").hidden = true;
+  element("document-detail").hidden = false;
+  element("source-facts").hidden = true;
+}
+viewerSelect.addEventListener("change", () => {
+  history.replaceState(null, "", location.pathname);
+  if (viewerSelect.value) openSource(viewerSelect.value);
+  else openViewer();
+});
+localInput.addEventListener("change", () => {
+  const file = localInput.files?.[0];
+  if (!file) return;
+  openViewer();
+  element("source-title").textContent = file.name;
+  void previewSource(file, 1);
+});
+function openSource(id: string, page = 1) {
   const upload = current?.uploads.find((entry) => entry.id === id);
   showPanel("source-detail");
   selectedSource = id;
+  viewerSelect.value = id;
+  localInput.value = "";
+  element("viewer-controls").hidden = id === "basics";
+  element("source-facts").hidden = false;
   element("source-title").textContent =
-    upload?.fileName ?? "Onboarding details";
-  element("basics-detail").hidden = Boolean(upload);
-  element("document-detail").hidden = !upload;
+    upload?.fileName ??
+    (id === "basics" ? "Onboarding details" : "Source document");
+  element("basics-detail").hidden = id !== "basics";
+  element("document-detail").hidden = id === "basics";
+  if (id !== "basics") void previewSource(id, page);
   markSource();
   refreshSourceDetail();
   element("source-title").focus();
@@ -101,24 +227,26 @@ function linkCitations(target: HTMLElement) {
   for (const item of target.querySelectorAll("li")) {
     const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
     let last: Node | null = null;
-    while (walker.nextNode()) last = walker.currentNode;
+    while (walker.nextNode()) {
+      if (walker.currentNode.textContent?.trim()) last = walker.currentNode;
+    }
     const text = last?.textContent ?? "";
     const match = /\[([0-9a-f-]{36}), p\. ([1-9]\d*)\]\s*$/i.exec(text);
     if (!match?.[1] || !last?.parentNode) continue;
     const upload = uploads.get(match[1]);
-    if (!upload) continue;
+    const id = match[1];
     const page = match[2];
     last.textContent = text.slice(0, match.index);
     const fact = item.textContent?.trim() ?? "";
-    const facts = sourceFacts.get(upload.id) ?? [];
+    const facts = sourceFacts.get(id) ?? [];
     facts.push(`${fact} · Page ${page}`);
-    sourceFacts.set(upload.id, facts);
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "citation";
-    button.textContent = `${upload.fileName} · p. ${page}`;
-    button.addEventListener("click", () => openSource(upload.id));
-    last.parentNode.insertBefore(button, last.nextSibling);
+    sourceFacts.set(id, facts);
+    const link = document.createElement("a");
+    link.href = `#source/${id}/${page}`;
+    link.className = "citation";
+    link.textContent = `${upload?.fileName ?? "Source document"} · p. ${page}`;
+
+    last.parentNode.insertBefore(link, last.nextSibling);
   }
 }
 
@@ -127,6 +255,13 @@ const markdown = new MarkdownIt({ html: false, linkify: false }).disable([
   "link",
   "autolink",
 ]);
+function fetchNotes() {
+  return workspaceApi.notes().then(
+    (notes) => ({ notes }),
+    (error: unknown) => ({ error }),
+  );
+}
+let initialNotes: ReturnType<typeof fetchNotes> | undefined;
 let notesRequest = 0;
 async function loadNotes() {
   const request = ++notesRequest;
@@ -137,7 +272,25 @@ async function loadNotes() {
   target.textContent = notesStatus;
   element("revision").textContent = "";
   try {
-    const notes = await workspaceApi.notes();
+    const prefetched = initialNotes;
+    const pending = prefetched ?? fetchNotes();
+    initialNotes = undefined;
+    let result = await pending;
+    // A job can publish between the parallel notes and workspace reads.
+    if (prefetched && "notes" in result) {
+      const version = result.notes?.version ?? 0;
+      if (
+        current?.uploads.some(
+          ({ job }) =>
+            job?.status === "complete" &&
+            job.result.kind === "profile_revision" &&
+            job.result.version > version,
+        )
+      )
+        result = await fetchNotes();
+    }
+    if ("error" in result) throw result.error;
+    const notes = result.notes;
     if (request !== notesRequest) return;
     notesStatus = "";
     if (notes) {
@@ -155,11 +308,19 @@ async function loadNotes() {
   refreshSourceDetail();
 }
 function showPanel(id: string) {
+  if (location.hash && id !== "source-detail")
+    history.replaceState(null, "", location.pathname);
+  closePreview();
   toggleSources(false);
   selectedSource = undefined;
   markSource();
   element("source-detail").hidden = id !== "source-detail";
-  if (id === "saved-info") void loadNotes();
+  if (
+    id === "saved-info" &&
+    notesStatus &&
+    notesStatus !== "Loading profile notes…"
+  )
+    void loadNotes();
   for (const button of document.querySelectorAll<HTMLButtonElement>(
     "[data-panel]",
   )) {
@@ -173,7 +334,9 @@ for (const button of document.querySelectorAll<HTMLButtonElement>(
   "[data-panel]",
 )) {
   button.addEventListener("click", () =>
-    showPanel(button.dataset.panel ?? "saved-info"),
+    button.dataset.panel === "source-detail"
+      ? openViewer()
+      : showPanel(button.dataset.panel ?? "saved-info"),
   );
 }
 
@@ -218,6 +381,13 @@ function describeUpload(upload: Workspace["uploads"][number]) {
 function render(data: Workspace) {
   const previous = current;
   current = data;
+  viewerSelect.replaceChildren(
+    new Option("Choose a document", ""),
+    ...data.uploads
+      .filter((upload) => upload.status === "ready")
+      .map((upload) => new Option(upload.fileName, upload.id)),
+  );
+  viewerSelect.value = selectedSource ?? "";
   if (
     data.profile &&
     (!previous?.profile ||
@@ -257,14 +427,19 @@ function render(data: Workspace) {
     status.textContent = describeUpload(upload);
     status.classList.toggle("processing", upload.job?.status === "processing");
     source.append(status);
-    source.addEventListener("click", () => openSource(upload.id));
+    source.addEventListener("click", () => {
+      history.replaceState(null, "", location.pathname);
+      openSource(upload.id);
+    });
     item.append(source);
     if (upload.job?.status === "complete") {
       appendItem(
         resultList,
         upload.job.result.kind === "profile_revision"
           ? `Updated user.md to version ${upload.job.result.version} from ${upload.fileName}`
-          : `${upload.job.result.field} · ${upload.job.result.value} (sample from ${upload.fileName})`,
+          : upload.job.result.kind === "no_change"
+            ? `No new profile details from ${upload.fileName}`
+            : `${upload.job.result.field} · ${upload.job.result.value} (sample from ${upload.fileName})`,
       );
     }
     const canIngestSample =
@@ -499,7 +674,17 @@ element("sample-pdf").addEventListener("click", () => {
   });
 });
 
+function followCitation() {
+  const match = /^#source\/([0-9a-f-]{36})\/([1-9]\d*)$/i.exec(location.hash);
+  if (location.hash === "#viewer") openViewer();
+  else if (match?.[1]) openSource(match[1], Number(match[2]));
+  else if (current?.profile) showPanel("saved-info");
+}
+window.addEventListener("hashchange", followCitation);
+initialNotes = fetchNotes();
 void refresh().then(() => {
+  if (location.hash && current?.profile) followCitation();
+  initialNotes = undefined;
   if (!current) return;
   const waiting = current.uploads.filter(
     (upload) =>

@@ -7,6 +7,7 @@ import {
   onboardingPublished,
   onboardingSaveRequest,
   publishedNotes,
+  sourcePreview,
   type UploadRequest,
   uploadRequest,
   uploadTicket,
@@ -45,6 +46,12 @@ export function getWorkspaceRoute(message: unknown) {
       const result = uploadRequest.safeParse(message.body);
       return result.success
         ? { method: "POST", path: "/uploads", body: result.data }
+        : null;
+    }
+    case "workspace:preview": {
+      const result = ingestionRequest.shape.documentId.safeParse(message.body);
+      return result.success
+        ? { method: "GET", path: `/uploads/${result.data}/preview` }
         : null;
     }
     case "workspace:verify-upload": {
@@ -140,6 +147,11 @@ export const workspaceApi = {
   async openUpload(body: UploadRequest) {
     return uploadTicket.parse(
       await send({ kind: "workspace:open-upload", body }),
+    );
+  },
+  async preview(id: string) {
+    return sourcePreview.parse(
+      await send({ kind: "workspace:preview", body: id }),
     );
   },
   async verifyUpload(documentId: string) {

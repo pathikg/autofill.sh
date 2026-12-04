@@ -386,3 +386,31 @@ dd {
     transform: rotate(360deg);
   }
 }
+
+#source-preview iframe {
+  width: 100%;
+  height: clamp(320px, 58vh, 780px);
+  border: 0;
+}
+#source-preview pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#viewer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+#viewer-controls label {
+  min-width: 0;
+  max-width: 100%;
+}
+#viewer-controls select,
+#viewer-controls input {
+  max-width: 100%;
+}
+.sections {
+  flex-wrap: wrap;
+}

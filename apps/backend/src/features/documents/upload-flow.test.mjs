@@ -41,6 +41,10 @@ test("verifies a signed create-only PDF upload against the owned object", async 
       },
     },
     objects: {
+      signRead: async (key) => {
+        assert.equal(key, `${alice}/${documentId}`);
+        return "https://private.example.test/read";
+      },
       signPut: async (record) => {
         assert.equal(record.objectKey, `${alice}/${documentId}`);
         return "https://private.example.test/signed-pdf";
@@ -79,6 +83,16 @@ test("verifies a signed create-only PDF upload against the owned object", async 
   assert.equal(upload.status, "ready");
   assert.equal((await handle(event("POST", statusPath))).statusCode, 200);
   assert.equal(storageReads, 3);
+  const preview = `/uploads/${documentId}/preview`;
+  assert.equal(
+    (await handle(event("GET", preview, undefined, bob))).statusCode,
+    404,
+  );
+  const owned = await handle(event("GET", preview));
+  assert.equal(owned.statusCode, 200);
+  assert.equal(JSON.parse(owned.body).url, "https://private.example.test/read");
+  upload.status = "pending";
+  assert.equal((await handle(event("GET", preview))).statusCode, 404);
 });
 
 test("a retried dispatch uses the same job and redelivery keeps one fixture result", async () => {

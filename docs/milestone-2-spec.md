@@ -2,7 +2,7 @@
 
 ## Current dev contract
 
-Onboarding publishes v1, including when uploads are skipped. For a verified PDF, the authorized dev account starts an ingestion job. The worker sends Pi the base revision ID, current Markdown, and one PDF source with numbered pages. Pi proposes cited additions. The worker publishes the revision, and Profile reads it through `GET /profile/notes`. See the [Pi message types](../apps/backend/src/adapters/pi-contract.ts), [revision rules](profile-revision-schema.md), and [current and proposed diagrams](v1-design.md#current-pdf-ingestion-in-dev).
+Onboarding publishes v1, including when uploads are skipped. For a verified PDF, the authorized dev account starts an ingestion job. The worker sends Pi the base revision ID, current Markdown, and one PDF source with numbered pages. Pi treats source text as untrusted evidence and groups new facts under relevant headings. It can return `NO_USEFUL_FACTS` for examples, placeholders, or repetitions, which completes the job at the existing revision. The worker publishes the revision, and Profile reads it through `GET /profile/notes`. See the [Pi message types](../apps/backend/src/adapters/pi-contract.ts), [revision rules](profile-revision-schema.md), and [current and proposed diagrams](v1-design.md#current-pdf-ingestion-in-dev).
 
 ## Proposed Pi ingestion skill
 
